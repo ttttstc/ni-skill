@@ -1,0 +1,74 @@
+# T2 中国/日本城市航拍：3 段 × 10 秒，末帧接首帧，总 30 秒
+project: china-city-aerial-30s
+mode: city3d
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 30
+
+inputs:
+  source_image: null
+  bbox: [39.88, 116.36, 39.93, 116.42]   # [south, west, north, east] 示例，按项目改
+  previs: city.blend
+  script: narration.md
+
+style:
+  reference: null
+  notes: "黄昏、轻雾、真实材质；建筑布局必须与 3D 底片一致"
+
+voice:
+  model: cosyvoice2
+  sample: voice.wav
+  language: zh
+  emotion: calm
+  speed: 1.0
+
+bgm:
+  model: ace-step
+  prompt: "cinematic ambient, warm strings, slow pulse, no drums, no vocals"
+  duration: 32
+
+shots:
+  - id: s1_orbit
+    start_frame: keyframes/s1_start.png
+    end_frame: keyframes/s1_end.png
+    prompt: |
+      Transform this 3D city previsualization into photoreal aerial drone footage of the city at golden hour. Keep the exact building layout, river, road network, and camera position. Replace only the look with realistic warm sunlight, atmospheric haze, realistic materials and reflections. Shot on a cinema drone, 24fps, no text, no watermark. Ambient sound: wind, distant city traffic.
+    backend: h3
+    resolution: 544p
+    duration: 10
+  - id: s2_rise
+    start_frame: keyframes/s2_start.png
+    end_frame: keyframes/s2_end.png
+    prompt: |
+      Transform this 3D city previsualization into photoreal aerial drone footage rising from street level past the gate into open sky. Keep the exact building layout, river, road network, and camera position. Replace only the look with realistic warm sunlight, atmospheric haze, realistic materials and reflections. Shot on a cinema drone, 24fps, no text, no watermark. Ambient sound: wind, distant city traffic.
+    backend: h3
+    resolution: 544p
+    duration: 10
+  - id: s3_topdown
+    start_frame: keyframes/s3_start.png
+    end_frame: keyframes/s3_end.png
+    prompt: |
+      Transform this 3D city previsualization into photoreal high-altitude top-down drone footage gliding over the district. Keep the exact building layout, river, road network, and camera position. Replace only the look with realistic warm sunlight, atmospheric haze, realistic materials and reflections. Shot on a cinema drone, 24fps, no text, no watermark. Ambient sound: high-altitude wind, faint city traffic.
+    backend: h3
+    resolution: 544p
+    duration: 10
+
+budget:
+  cu_max: 2.0
+  flow_credits_max: 0
+
+post:
+  assemble: firstlast
+  crossfade: 0
+  upscale: flashvsr
+  mix: true
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: pending
+  g2_sample: pending
+  g3_cost: pending

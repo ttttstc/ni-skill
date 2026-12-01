@@ -1,7 +1,7 @@
 {
   "name": "ni-skill",
-  "version": "1.8.0",
-  "description": "A skill suite for content creation, domain learning, product architecture baselines, first-cut architecture, and review-gated 3D asset production.",
+  "version": "1.9.0",
+  "description": "A skill suite for content creation, domain learning, product architecture baselines, first-cut architecture, review-gated 3D asset production, and storyboard-driven video workflows.",
   "author": {
     "name": "泥巴猪",
     "email": "423310463@qq.com",
@@ -20,13 +20,16 @@
     "product-architecture",
     "3d",
     "glb",
+    "video",
+    "colab",
+    "storyboard",
     "codex-skills"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "ni-skill",
     "shortDescription": "内容创作、领域学习与产品架构技能矩阵",
-    "longDescription": "A Codex-compatible skill suite for content production, gated professional-domain learning, product architecture baselines, first-principles architecture decisions, and review-gated multiview-to-GLB 3D asset production.",
+    "longDescription": "A Codex-compatible skill suite for content production, gated professional-domain learning, product architecture baselines, first-principles architecture decisions, review-gated multiview-to-GLB 3D asset production, and storyboard-driven video workflows with Colab GPU execution.",
     "developerName": "泥巴猪",
     "category": "Productivity",
     "capabilities": [
@@ -49,7 +52,8 @@
       "用 ni-picarts 把这张图做成浅浮雕金属擦拭互动网页，先做一张样片",
       "先确认需求和多视图，再把这个主题做成 GLB 模型",
       "用 ni-book-downloader 先确认格式偏好，再按书名下载电子书",
-      "用 ni-explain 把这段技术方案写清楚，去掉万能动词和含糊词"
+      "用 ni-explain 把这段技术方案写清楚，去掉万能动词和含糊词",
+      "用 ni-video-flow 给这个题材先出导演方案和技术选型，和我对齐后再写分镜"
     ],
     "brandColor": "#0F766E",
     "screenshots": []

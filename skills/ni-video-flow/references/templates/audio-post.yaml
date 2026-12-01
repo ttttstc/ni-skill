@@ -1,0 +1,55 @@
+# T5 配音/配乐包装：挂到任意已生成视频
+project: audio-post
+mode: audio-post
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 30
+
+inputs:
+  source_image: null
+  bbox: null
+  previs: null
+  script: narration.md
+  video: input.mp4
+
+style:
+  reference: null
+  notes: "旁白克制、温暖；BGM 不抢人声"
+
+voice:
+  model: cosyvoice2
+  sample: voice.wav
+  language: zh
+  emotion: warm
+  speed: 1.0
+  instruct: "用温柔、克制的语气说<|endofprompt|>"
+
+bgm:
+  model: ace-step
+  prompt: "cinematic ambient, soft piano, slow pulse, no vocals"
+  duration: 32
+
+shots: []
+
+budget:
+  cu_max: 0.5
+  flow_credits_max: 0
+
+post:
+  assemble: none
+  crossfade: 0
+  upscale: none
+  mix: true
+  voice_gain_db: 0
+  bgm_gain_db: -14
+  ducking: true
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: not_applicable
+  g2_sample: pending
+  g3_cost: pending

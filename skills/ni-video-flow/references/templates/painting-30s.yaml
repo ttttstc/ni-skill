@@ -1,0 +1,82 @@
+# T1 名画/静图动起来：4 段 × 8/9 秒，交叉淡化 1 秒，总 30 秒
+project: painting-30s
+mode: painting
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 30
+
+inputs:
+  source_image: painting.jpg
+  bbox: null
+  previs: null
+  script: narration.md
+
+style:
+  reference: null
+  notes: "保留原画笔触与构图；只做轻微推拉，不重绘主体"
+
+voice:
+  model: cosyvoice2
+  sample: voice.wav
+  language: zh
+  emotion: calm
+  speed: 1.0
+
+bgm:
+  model: ace-step
+  prompt: "soft piano, museum ambience, slow, no vocals"
+  duration: 32
+
+shots:
+  - id: s1
+    start_frame: keyframes/painting_01.png
+    end_frame: null
+    prompt: |
+      Animate this classical painting with a subtle cinematic push-in on the main subject. Keep the original brushstrokes, colors and composition unchanged. No new objects, no text, no watermark. Ambient sound: museum room tone.
+    backend: h3
+    resolution: 544p
+    duration: 8
+  - id: s2
+    start_frame: keyframes/painting_02.png
+    end_frame: null
+    prompt: |
+      Animate this classical painting with a slow lateral pan across the detail. Keep the original brushstrokes, colors and composition unchanged. No new objects, no text, no watermark. Ambient sound: museum room tone.
+    backend: h3
+    resolution: 544p
+    duration: 8
+  - id: s3
+    start_frame: keyframes/painting_03.png
+    end_frame: null
+    prompt: |
+      Animate this classical painting with a gentle pull-back revealing the composition. Keep the original brushstrokes, colors and composition unchanged. No new objects, no text, no watermark. Ambient sound: museum room tone.
+    backend: h3
+    resolution: 544p
+    duration: 8
+  - id: s4
+    start_frame: keyframes/painting_04.png
+    end_frame: null
+    prompt: |
+      Animate this classical painting with a very slow push-in and settle on the full composition. Keep the original brushstrokes, colors and composition unchanged. No new objects, no text, no watermark. Ambient sound: museum room tone.
+    backend: h3
+    resolution: 544p
+    duration: 9
+
+budget:
+  cu_max: 1.5
+  flow_credits_max: 0
+
+post:
+  assemble: crossfade
+  crossfade: 1.0
+  upscale: flashvsr
+  mix: true
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: pending
+  g2_sample: pending
+  g3_cost: pending

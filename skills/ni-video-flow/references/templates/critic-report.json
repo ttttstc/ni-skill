@@ -1,0 +1,28 @@
+{
+  "verdict": "revise",
+  "scores": {
+    "narrative": 7,
+    "composition": 8,
+    "motion": 6,
+    "consistency": 7,
+    "text": 9,
+    "audio": 8,
+    "technical": 9,
+    "delivery": 9
+  },
+  "hard_fails": [],
+  "top_issues": [
+    {
+      "shot": "s2",
+      "issue": "转角处建筑轮廓漂移，速度感不足",
+      "fix": "把 s2 从 5 秒缩到 4 秒，重渲首尾帧"
+    }
+  ],
+  "single_change": "只把 s2 段长从 5 秒改到 4 秒，其他不动",
+  "coverage": {
+    "frames": true,
+    "playback": true,
+    "listen": true,
+    "technical": true
+  }
+}

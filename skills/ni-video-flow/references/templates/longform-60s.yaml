@@ -1,0 +1,104 @@
+# T4 多镜头/长片：6 段 × 10 秒，末帧接首帧，总 60 秒
+project: longform-60s
+mode: longform
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 60
+
+inputs:
+  source_image: null
+  bbox: null
+  previs: null
+  script: script.md
+
+style:
+  reference: refs/style.png
+  notes: "统一色调、颗粒、镜头语言；角色服装一致"
+
+voice:
+  model: cosyvoice2
+  sample: voice.wav
+  language: zh
+  emotion: warm
+  speed: 1.0
+
+bgm:
+  model: ace-step
+  prompt: "cinematic ambient, piano and strings, slow build, no vocals"
+  duration: 62
+
+shots:
+  - id: s1
+    start_frame: keyframes/s1_start.png
+    end_frame: keyframes/s1_end.png
+    prompt: |
+      {shot 1 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+  - id: s2
+    start_frame: keyframes/s2_start.png
+    end_frame: keyframes/s2_end.png
+    prompt: |
+      {shot 2 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+  - id: s3
+    start_frame: keyframes/s3_start.png
+    end_frame: keyframes/s3_end.png
+    prompt: |
+      {shot 3 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+  - id: s4
+    start_frame: keyframes/s4_start.png
+    end_frame: keyframes/s4_end.png
+    prompt: |
+      {shot 4 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+  - id: s5
+    start_frame: keyframes/s5_start.png
+    end_frame: keyframes/s5_end.png
+    prompt: |
+      {shot 5 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+  - id: s6
+    start_frame: keyframes/s6_start.png
+    end_frame: null
+    prompt: |
+      {shot 6 description}. Keep character identity, costume, hairstyle and lighting consistent with the reference images. Same color grade and film grain as previous shots. No text, no watermark. Ambient sound: { ... }.
+    backend: h3
+    resolution: 544p
+    duration: 10
+    refs: [refs/char_a.png, refs/char_b.png, refs/style.png]
+
+budget:
+  cu_max: 4.0
+  flow_credits_max: 0
+
+post:
+  assemble: firstlast
+  crossfade: 0
+  upscale: flashvsr
+  mix: true
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: pending
+  g2_sample: pending
+  g3_cost: pending
