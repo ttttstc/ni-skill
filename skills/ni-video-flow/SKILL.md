@@ -15,8 +15,8 @@ description: |
 | 任务 | 内部路由 |
 |---|---|
 | 名画/静图 | `references/templates/painting-30s.yaml` |
-| 城市/地形航拍 | `references/china-data.md` → Blender → `templates/china-city-aerial-30s.yaml` |
-| 穿越机/FPV | `references/keyframe-interpolation.md` → `templates/fpv-15s.yaml` |
+| 城市/地形航拍 | `references/aerial-fpv-craft.md` + `references/china-data.md` → Blender → `templates/china-city-aerial-30s.yaml` |
+| 穿越机/FPV | `references/aerial-fpv-craft.md` + `references/keyframe-interpolation.md` → `templates/fpv-15s.yaml` |
 | 多镜头长片 | `templates/longform-60s.yaml` |
 | 只加配音/配乐 | `templates/audio-post.yaml` |
 | 说明片/字幕/标题/图表/包装 | `references/hyperframes.md` → `templates/hyperframes-explainer-60s.yaml` |
@@ -129,8 +129,8 @@ YAML 字段说明见 `references/workflow.md`。
 |---|---|---|
 | 比例 | 16:9 | 9:16 |
 | 生成分辨率 | H3 544p；Flow 由用户选 360p/720p | H3 480p/768p；Flow 1080p 超分 |
-| 帧率 | 24 fps | 60 fps（二期补帧） |
-| 交付分辨率 | 1080p | 2K |
+| 帧率 | 24 fps | 60 fps（Practical-RIFE / `minterpolate` 补帧，见 `references/aerial-fpv-craft.md`） |
+| 交付分辨率 | 1080p（支持 4K→1080p Lanczos 超采样） | 2K / 4K 母版 |
 | 单段时长 | 5–10 秒 | 3–15 秒 |
 | 转场 | 交叉淡化 0.5–1 秒 | 首尾帧硬接 |
 | 配音 | CosyVoice2-0.5B | GPT-SoVITS / IndexTTS2 |
@@ -154,7 +154,8 @@ YAML 字段说明见 `references/workflow.md`。
 - `references/director.md`：导演流程、澄清问题、技术选型矩阵、对齐话术。
 - `references/storyboard.md`：分镜脚本结构、引导问题、示例。
 - `references/backend-matrix.md`：H3 / Flow / Blender 选型与 bake-off。
-- `references/prompt-templates.md`：推文原文提示词 + 镜头语法。
+- `references/prompt-templates.md`：推文原文提示词 + 镜头语法 + 具体质感词库。
+- `references/aerial-fpv-craft.md`：航拍/FPV 三条高质感路线、6 条硬标准与翻车修法。
 - `references/china-data.md`、`data-sources.md`、`blender-city.md`。
 - `references/keyframe-interpolation.md`：v2v 不可用时的关键帧插值兜底。
 - `references/v2v.md`：H3 ComfyUI v2v/ref2va 实验模式、通道对比、验收与授权。
@@ -163,6 +164,6 @@ YAML 字段说明见 `references/workflow.md`。
 - `references/pipelines.md`：逐步命令与成本账。
 - `references/colab-cli.md`、`colab-gpu-matrix.md`、`colab-recipes.md`、`colab-pitfalls.md`：GPU 执行层。
 - `references/templates/`：导演方案 + 八个项目模板（含 i2v、v2v、Hyperframes）。
-- `scripts/`：doctor、能力探测、导演/分镜/契约校验、assemble、关键帧、OSM 覆盖、混音、TTS 包装、超分包装、Colab 兜底关机、Hyperframes 渲染、FFmpeg QA。
-- `scripts/colab/`：在 Colab 上运行的 GPU 脚本。
+- `scripts/`：doctor、能力探测、导演/分镜/契约校验、assemble、关键帧、OSM 覆盖、混音、TTS 包装、超分/补帧包装、Colab 兜底关机、Hyperframes 渲染、FFmpeg QA。
+- `scripts/colab/`：在 Colab 上运行的 GPU 脚本（含 `blender_render.py`、`realesrgan_upscale.py`、`rife_interpolate.py` 等）。
 - `tests/test_contract.py`：契约与模板 schema 校验。

@@ -30,7 +30,33 @@ Transform this 3D city previsualization into photoreal aerial drone footage of {
 | 升起 | rising from street level past {gate/tower} into open sky |
 | 俯视 | high-altitude top-down glide over {district}, slight forward tilt |
 | 穿拱门 | pass through {arch/bridge}, camera stays level |
+| 穿框揭示 | fly cleanly through {stone arch / overpass / iron bridge} to reveal {avenue / landmark} beyond |
+| 穿树冠拉升 | glide between {autumn trees / forest canopy} and pull upward to reveal {red bridge / valley} |
+| 高空下切贴街 | descend smoothly from wide rooftop corridor down to street level beneath {railway overpass} |
+| 逆光特写 | close-up push-in around {golden statue / landmark spire} against warm sunset backlight with soft bokeh background |
+| 前景视差掠过 | blurred {autumn ginkgo leaves / water spray droplets / tree branches} sweeping past the foreground lens edge |
 | 贴地 | low glide at car-roof height along {road} |
+
+## 自然峡谷 / 瀑布航拍（参数化模板）
+
+```text
+Smooth aerial drone glide {camera motion: low over emerald river / ascending past waterfall / pulling out through forest canopy} in {location} at {morning / golden hour}. Volumetric god rays piercing through mist and foliage, fine water spray catching subtle rainbow refraction, clear rippling river reflections, realistic wet basalt rock and moss textures. Shot on cinema drone, 24fps, no text, no watermark. Ambient sound: {rushing waterfall spray, gentle river current, wind through canyon leaves}.
+```
+
+## 高密度实景街区航拍（活体交通 + 防招牌乱码模板）
+
+```text
+Transform this 3D city previsualization into photoreal aerial drone footage of {district} in {season/time_of_day}. Keep the exact building layout, rooftop details, and camera motion. Populate the street with {moving elevated train / red double-decker buses / traffic headlights} and blurred {autumn leaves / street lamps} passing in the foreground. Keep center subject razor sharp with subtle tilt-shift shallow depth of field softly blurring peripheral signage, realistic wet asphalt reflections, warm low-angle sunlight and atmospheric haze. Shot on cinema drone, 24fps, no text, no watermark. Ambient sound: {passing train rumble, city traffic hum, light street wind}.
+```
+
+## 具体质感词库（替换空词用）
+
+| 维度 | 具体可拍英文表达（严禁写 cinematic / high-end 等空词） |
+|---|---|
+| 光照与大气 | `low-angle golden hour backlight`, `volumetric god rays through mist`, `dusk-to-blue-hour lighting transition`, `crisp night haze` |
+| 表面反射与细节 | `wet asphalt specular reflections`, `shimmering glass curtain wall`, `rooftop HVAC units and water tanks`, `waterfall mist rainbow refraction` |
+| 前景视差与交通 | `blurred foreground ginkgo leaves sweeping past lens`, `moving commuter train crossing steel bridge`, `red double-decker buses and glowing tail-lights` |
+| 光学与景深 | `center sharp focus with subtle tilt-shift bokeh on peripheral signs`, `shallow depth of field rim-lit close-up`, `smooth constant-velocity gimbal glide` |
 
 ## 名画动起来
 
