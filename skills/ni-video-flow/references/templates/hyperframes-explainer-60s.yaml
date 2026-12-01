@@ -1,0 +1,69 @@
+project: hyperframes-explainer-60s
+mode: hyperframes
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 30
+resolution: "1080p"
+duration: 60
+
+inputs:
+  script: script.md
+  clips_dir: assets/
+  music: assets/bgm.wav
+  voice: assets/voice.wav
+
+style:
+  frame_md: DESIGN.md
+  notes: "HTML 动效 + 字幕 + 图表；确定性渲染，不占用 GPU"
+
+scenes:
+  - id: s1
+    start: 0
+    duration: 8
+    title: "开场标题"
+    text: "一句话说明主题"
+    media: assets/clip_01.mp4
+  - id: s2
+    start: 8
+    duration: 10
+    title: "问题"
+    text: "现状与痛点"
+    media: assets/clip_02.mp4
+  - id: s3
+    start: 18
+    duration: 12
+    title: "方案"
+    text: "核心做法与数据"
+    media: assets/chart.svg
+  - id: s4
+    start: 30
+    duration: 12
+    title: "证据"
+    text: "实测结果与对比"
+    media: assets/clip_03.mp4
+  - id: s5
+    start: 42
+    duration: 10
+    title: "结论"
+    text: "一句话结论"
+    media: assets/clip_04.mp4
+  - id: s6
+    start: 52
+    duration: 8
+    title: "片尾"
+    text: "署名 / 来源 / CTA"
+    media: null
+
+post:
+  render: hyperframes
+  assemble: none
+  upscale: none
+  mix: true
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: not_applicable
+  g2_sample: pending
+  g3_cost: pending

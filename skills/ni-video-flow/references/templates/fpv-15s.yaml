@@ -1,0 +1,74 @@
+# T3 穿越机模式（fpv）：3D 预演精确运镜：3 段 × 5 秒，总 15 秒；提示词为推文原文
+project: fpv-15s
+mode: fpv
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 15
+
+inputs:
+  source_image: null
+  bbox: null
+  previs: fpv.blend
+  script: null
+
+style:
+  reference: null
+  notes: "香港中环夜景、霓虹、贴地 FPV；运镜由 Blender 锁死"
+
+voice:
+  model: null
+  sample: null
+  language: null
+  emotion: null
+  speed: null
+
+bgm:
+  model: null
+  prompt: null
+  duration: null
+
+shots:
+  - id: s1
+    start_frame: keyframes/s1_start.png
+    end_frame: keyframes/s1_end.png
+    prompt: |
+      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+    backend: h3
+    resolution: 544p
+    duration: 5
+  - id: s2
+    start_frame: keyframes/s2_start.png
+    end_frame: keyframes/s2_end.png
+    prompt: |
+      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+    backend: h3
+    resolution: 544p
+    duration: 5
+  - id: s3
+    start_frame: keyframes/s3_start.png
+    end_frame: keyframes/s3_end.png
+    prompt: |
+      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+    backend: h3
+    resolution: 544p
+    duration: 5
+
+budget:
+  cu_max: 1.0
+  flow_credits_max: 0
+
+post:
+  assemble: firstlast
+  crossfade: 0
+  upscale: flashvsr
+  mix: false
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: pending
+  g2_sample: pending
+  g3_cost: pending

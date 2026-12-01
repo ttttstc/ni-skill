@@ -1,0 +1,59 @@
+# T7 单图动起来（i2v）：1 段 × 8 秒
+project: i2v-8s
+mode: i2v
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 8
+
+inputs:
+  source_image: input.png
+  source_video: null
+  bbox: null
+  previs: null
+  script: null
+
+style:
+  reference: null
+  notes: "单图动起来；保持主体、构图和光线一致"
+
+voice:
+  model: null
+  sample: null
+  language: null
+  emotion: null
+  speed: null
+
+bgm:
+  model: null
+  prompt: null
+  duration: null
+
+shots:
+  - id: s1
+    start_frame: input.png
+    end_frame: null
+    prompt: |
+      Animate this image with a subtle cinematic push-in. Keep the subject, composition and lighting consistent. No new objects, no text, no watermark. Ambient sound: natural room tone.
+    backend: h3
+    resolution: 544p
+    duration: 8
+
+budget:
+  cu_max: 1.0
+  flow_credits_max: 0
+
+post:
+  assemble: none
+  crossfade: 0
+  upscale: flashvsr
+  mix: false
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: pending
+  g2_sample: pending
+  g3_cost: pending

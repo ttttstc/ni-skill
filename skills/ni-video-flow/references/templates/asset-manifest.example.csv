@@ -1,0 +1,9 @@
+id,path,kind,source,license,sha256,notes
+a1,keyframes/s1_start.png,keyframe,blender,own,,rendered from fpv.blend
+a2,keyframes/s1_end.png,keyframe,blender,own,,rendered from fpv.blend
+a3,keyframes/s2_start.png,keyframe,blender,own,,rendered from fpv.blend
+a4,keyframes/s2_end.png,keyframe,blender,own,,rendered from fpv.blend
+a5,keyframes/s3_start.png,keyframe,blender,own,,rendered from fpv.blend
+a6,keyframes/s3_end.png,keyframe,blender,own,,rendered from fpv.blend
+a7,assets/voice.wav,voice,cosyvoice2,apache-2.0,,5s reference voice
+a8,assets/bgm.wav,bgm,ace-step,apache-2.0,,instrumental

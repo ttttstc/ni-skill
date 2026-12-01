@@ -1,0 +1,4 @@
+shot_id,source,in,out,transition,duration,audio,notes
+s1,clips/s1.mp4,0,5,cut,5,h3-native,
+s2,clips/s2.mp4,0,5,cut,5,h3-native,
+s3,clips/s3.mp4,0,5,cut,5,h3-native,

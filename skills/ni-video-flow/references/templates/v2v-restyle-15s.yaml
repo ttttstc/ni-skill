@@ -1,0 +1,61 @@
+# T8 视频重绘（v2v，实验）：源视频 ≤15 秒
+project: v2v-restyle-15s
+mode: v2v
+storyboard: storyboard.md
+director_brief: director-brief.md
+aspect: "16:9"
+fps: 24
+resolution: "1080p"
+duration: 15
+
+inputs:
+  source_image: null
+  source_video: source.mp4
+  source_duration: 15
+  bbox: null
+  previs: null
+  script: null
+
+style:
+  reference: null
+  notes: "保留源视频的运镜、剪辑、时长和主体布局，只改画面风格"
+
+voice:
+  model: null
+  sample: null
+  language: null
+  emotion: null
+  speed: null
+
+bgm:
+  model: null
+  prompt: null
+  duration: null
+
+shots:
+  - id: s1
+    source_video: source.mp4
+    start_frame: null
+    end_frame: null
+    prompt: |
+      Restyle this video into hyper-realistic cinema footage. Keep the exact camera motion, cuts, timing, subject layout and motion. Replace only the look with realistic materials, lighting and atmosphere. No text, no watermark. Keep the original soundtrack unless told otherwise.
+    backend: h3-v2v
+    resolution: 544p
+    duration: 15
+
+budget:
+  cu_max: 2.0
+  flow_credits_max: 0
+
+post:
+  assemble: none
+  crossfade: 0
+  upscale: flashvsr
+  mix: false
+
+gates:
+  d0_director: pending
+  g0_style: pending
+  g1_keyframes: not_applicable
+  g2_sample: pending
+  g3_cost: pending

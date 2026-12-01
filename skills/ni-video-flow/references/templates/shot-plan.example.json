@@ -1,0 +1,37 @@
+{
+  "project": "fpv-15s",
+  "fps": 24,
+  "aspect": "16:9",
+  "shots": [
+    {
+      "id": "s1",
+      "duration": 5,
+      "start_frame": "keyframes/s1_start.png",
+      "end_frame": "keyframes/s1_end.png",
+      "prompt": "Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage ... Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes ...",
+      "must_preserve": ["Two IFC silhouette", "camera path", "speed ramp"],
+      "must_avoid": ["text", "watermark", "new buildings", "warped facade"],
+      "acceptance": ["skyline stable", "speed ramp visible", "no flicker"]
+    },
+    {
+      "id": "s2",
+      "duration": 5,
+      "start_frame": "keyframes/s2_start.png",
+      "end_frame": "keyframes/s2_end.png",
+      "prompt": "Transform this 3D FPV drone previsualization ... banking sharply around a turn ... Keep the exact fast FPV banked-roll camera motion ...",
+      "must_preserve": ["turn geometry", "neon density", "speed"],
+      "must_avoid": ["text", "watermark", "drift"],
+      "acceptance": ["bank angle consistent", "no flicker"]
+    },
+    {
+      "id": "s3",
+      "duration": 5,
+      "start_frame": "keyframes/s3_start.png",
+      "end_frame": "keyframes/s3_end.png",
+      "prompt": "Transform this 3D FPV drone previsualization ... rocketing straight up the illuminated glass facade of Two IFC ... Keep the exact fast FPV banked-roll camera motion ...",
+      "must_preserve": ["vertical climb", "glass reflections"],
+      "must_avoid": ["text", "watermark", "warped windows"],
+      "acceptance": ["climb direction correct", "no flicker"]
+    }
+  ]
+}

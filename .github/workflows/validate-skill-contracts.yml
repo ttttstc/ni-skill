@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "skills/ni-3d-model/**"
+      - "skills/ni-video-flow/**"
       - "skills/ni-fde-copilot/**"
       - "skills/ni-design-with-docs/**"
       - "skills/ni-readme-guide/**"
@@ -26,6 +27,7 @@ on:
       - main
     paths:
       - "skills/ni-3d-model/**"
+      - "skills/ni-video-flow/**"
       - "skills/ni-fde-copilot/**"
       - "skills/ni-design-with-docs/**"
       - "skills/ni-readme-guide/**"
@@ -58,9 +60,12 @@ jobs:
           python-version: "3.12"
       - name: Install poetry skill test dependencies
         run: python -m pip install -r skills/ni-poetry-book/requirements.txt
+      - name: Install video skill test dependencies
+        run: python -m pip install -r skills/ni-video-flow/requirements.txt
       - name: Validate skill contract tests
         run: |
           python -m unittest discover -s skills/ni-3d-model/tests -v
+          python -m unittest discover -s skills/ni-video-flow/tests -v
           python -m unittest discover -s skills/ni-fde-copilot/tests -v
           python -m unittest discover -s skills/ni-design-with-docs/tests -v
           python -m unittest discover -s skills/ni-readme-guide/tests -v
