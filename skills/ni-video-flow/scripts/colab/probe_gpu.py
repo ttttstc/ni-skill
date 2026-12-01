@@ -2,10 +2,12 @@
 """Print the GPU assigned to this Colab VM, then exit (colab run destroys the VM)."""
 from __future__ import annotations
 
+import argparse
 import subprocess
 
 
 def main() -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args()
     res = subprocess.run(
         [
             "nvidia-smi",

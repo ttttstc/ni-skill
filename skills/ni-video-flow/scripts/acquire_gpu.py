@@ -104,9 +104,6 @@ def main() -> int:
     if not args.session:
         print("FAIL 需要 --session", file=sys.stderr)
         return 2
-    if shutil.which("colab") is None:
-        print("FAIL colab CLI not found", file=sys.stderr)
-        return 2
     if args.gpu == "T4" and args.task == "h3":
         print("REJECT T4: not usable for H3 (15GB too small; use A100 or L4 24GB)", file=sys.stderr)
         return 2
@@ -120,6 +117,10 @@ def main() -> int:
         else:
             print("verify T4: smoke only; no H3")
         return 0
+
+    if shutil.which("colab") is None:
+        print("FAIL colab CLI not found", file=sys.stderr)
+        return 2
 
     ok, detail = try_new(args.session, args.gpu, args.timeout)
     if not ok:
