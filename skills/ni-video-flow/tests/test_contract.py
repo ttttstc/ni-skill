@@ -78,6 +78,13 @@ class ContractTest(unittest.TestCase):
         for token in ["路线 A", "路线 B", "路线 C", "minterpolate", "60fps", "Lanczos", "OptiX"]:
             self.assertIn(token, text)
 
+    def test_keyframe_inspection_doc(self) -> None:
+        doc = ROOT / "references" / "keyframe-inspection.md"
+        self.assertTrue(doc.exists(), "missing references/keyframe-inspection.md")
+        text = doc.read_text(encoding="utf-8")
+        for token in ["分模式检视矩阵", "6 项硬检视维度", "趁热微调", "inspect_keyframes.py"]:
+            self.assertIn(token, text)
+
     def test_scripts_help(self) -> None:
         scripts = sorted(SCRIPTS.glob("*.py")) + sorted(COLAB.glob("*.py"))
         for script in scripts:
@@ -216,6 +223,61 @@ class UpscaleDryRunTest(unittest.TestCase):
             self.assertIn("--deliver-1080p", p.stdout)
 
 
+class InspectKeyframesTest(unittest.TestCase):
+    def test_pass_and_sheet(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            s1 = tmp_path / "s1_start.png"
+            s2 = tmp_path / "s1_end.png"
+            Image.new("RGB", (640, 360), (90, 110, 130)).save(s1)
+            Image.new("RGB", (640, 360), (105, 120, 140)).save(s2)
+            sheet = tmp_path / "g1_sheet.png"
+            p = run([SCRIPTS / "inspect_keyframes.py", s1, s2, "--sheet", sheet, "--json"])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            report = json.loads(p.stdout)
+            self.assertEqual(report["status"], "pass")
+            self.assertEqual(len(report["pairs"]), 1)
+            self.assertTrue(sheet.exists())
+
+    def test_magenta_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bad = tmp_path / "pink.png"
+            Image.new("RGB", (320, 180), (255, 0, 255)).save(bad)
+            p = run([SCRIPTS / "inspect_keyframes.py", bad, "--json"])
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+            report = json.loads(p.stdout)
+            self.assertEqual(report["status"], "fail")
+            self.assertTrue(any("洋红" in f for f in report["fails"]))
+
+    def test_dark_strict_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            dark = tmp_path / "dark.png"
+            Image.new("RGB", (320, 180), (4, 4, 4)).save(dark)
+            p = run([SCRIPTS / "inspect_keyframes.py", dark, "--strict", "--json"])
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+            report = json.loads(p.stdout)
+            self.assertEqual(report["status"], "fail")
+
+
+class ColabTransferTest(unittest.TestCase):
+    def test_chunked_upload_dry_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            big = tmp_path / "big.bin"
+            big.write_bytes(b"a" * 1024)
+            p = run([
+                SCRIPTS / "colab_transfer.py", "upload",
+                "--session", "demo", "--local", big,
+                "--remote", "/content/big.bin",
+                "--chunk-mb", "0.0005", "--threshold-mb", "0", "--dry-run",
+            ])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("part_0000", p.stdout)
+            self.assertIn("merge_chunks", p.stdout)
+
+
 class QaTest(unittest.TestCase):
     def test_qa_pass(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -265,6 +327,27 @@ class MixTest(unittest.TestCase):
                 "--video", video, "--voice", voice, "--bgm", bgm, "--output", out,
             ])
             self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertTrue(out.exists())
+
+    def test_h3_deharsh(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            video = tmp_path / "h3.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-f", "lavfi", "-i", "testsrc=size=320x180:rate=24",
+                    "-f", "lavfi", "-i", "sine=frequency=2500",
+                    "-t", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(video),
+                ],
+                capture_output=True, check=True,
+            )
+            out = tmp_path / "h3_clean.mp4"
+            p = run([
+                SCRIPTS / "mix_audio.py",
+                "--video", video, "--h3-deharsh", "--output", out,
+            ])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertTrue(out.exists())
 
 

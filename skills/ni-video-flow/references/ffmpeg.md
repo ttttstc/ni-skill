@@ -93,6 +93,21 @@ ffmpeg -i video.mp4 -i voice.wav -i bgm.wav \
 
 `mix_audio.py` 已封装；先 `--dry-run` 看命令。
 
+## MiniMax H3 音轨去刺耳三段 EQ
+
+MiniMax H3 原生音轨常见在 `1.8–3.5 kHz` 频段偏尖锐刺耳；`mix_audio.py --h3-deharsh` 已封装三段 EQ（可单独精修原音轨，也可和配音/BGM 混音联动）：
+
+```bash
+# 仅对 H3 原生视频去刺耳（画面无损直拷）
+python scripts/mix_audio.py --video h3_raw.mp4 --h3-deharsh --output h3_clean.mp4
+```
+
+底层音频滤镜：
+
+```text
+equalizer=f=2000:t=q:w=1.5:g=-3,equalizer=f=2700:t=q:w=1.2:g=-4,equalizer=f=3400:t=q:w=1.5:g=-3
+```
+
 ## 响度
 
 ```bash
@@ -120,6 +135,9 @@ ffmpeg -i in.mp4 -vf fps=1 frames/%04d.png
 
 # 接触表
 python scripts/keyframe_sheet.py --video in.mp4 --count 8 --out sheet.png
+
+# 长片末帧抽帧接力（抽取最后稳定帧作为下一段 start_frame）
+ffmpeg -sseof -0.1 -i prev_clip.mp4 -update 1 -frames:v 1 next_start.png
 ```
 
 ## 字幕

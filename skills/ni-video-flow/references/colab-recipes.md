@@ -22,11 +22,12 @@ tar -xf blender-4.5.9-linux-x64.tar.xz
 
 ### 渲染要点
 
-- 先在本地 `文件 → 外部数据 → 打包资源`，否则上云贴图丢失，渲染出粉色材质。
+- 大型工程（>100 MB 资产/贴图）直接在 Colab 机房 `git clone --depth 1` 并云端导出，冷启动仅约 1 分钟，不要在本地导出后走慢速上传。
+- 先在本地 `文件 → 外部数据 → 打包资源`，否则上云贴图丢失，渲染出粉色材质；探针帧用 `scripts/inspect_keyframes.py` 自动检测洋红缺贴图。
 - T4 必须 `--denoiser oidn`；默认 optix 会以 rc=1 崩溃。
-- Cycles + OptiX + OIDN；采样 32–96 按测试。
+- Cycles + OptiX + OIDN；先跑第 1 帧（或白天+夜景双帧探针，0.07–0.21 CU），发现光比偏暗趁热在同会话调参再跑满；采样 32–96 按测试。
 - 只渲染关键帧时用 `-f 1,31,61,90` 或 Python 脚本设置帧。
-- 整段 Cycles OptiX 硬渲直出（模式 B）：用 `scripts/colab/blender_render.py --blend scene.zip --start 1 --end 960 --engine CYCLES --device OPTIX --denoiser oidn --out /content/frames`，拉回本地后用 `ffmpeg -framerate 24 -i frame_%04d.png` 合成并配音。
+- 整段 Cycles OptiX 硬渲直出（模式 B）：用 `scripts/colab/blender_render.py --blend scene.zip --start 1 --end 960 --engine CYCLES --device OPTIX --denoiser oidn --resume --out /content/frames`（支持 `--resume` 断点续渲，已存在非空帧自动跳过），拉回本地后用 `ffmpeg -framerate 24 -i frame_%04d.png` 合成并配音。
 - 输出后用 `ffprobe`/文件数校验帧数。
 
 ## FlashVSR+ 超分
@@ -60,6 +61,8 @@ python -m inference.run_stream \
 ```
 
 - 输入宽高必须能被 128 整除。16:9 用 2048×1152；9:16 用 1152×2048；4K 用 3840×2176（约 16:9）。
+- 2K（`2560×1440`）实测基线：`Turbo TC2`（`--temporal-compression 2`）在 L4 22.5 GB 上峰值显存 `19.05 GB` 零 offload；2× L4 并行吞吐 `0.534 fps` 比单卡 A100 快 20% 且省 62% 算力（单账号上限 2 台 L4）。
+- 边界规则：Google Flow 自产 ≤10 秒片源升 1080p 优先用 `gflow video upscale --scale 1080p`（免费）；非 Flow 片源或 2K/4K 再上 Colab。
 - 大运动视频 `--temporal-compression 2` 或 `1`。
 - 长视频 `--decode-every 28` 降显存。
 - CLI 会保留输入帧率和音频。
@@ -172,8 +175,14 @@ pip install -r requirements.txt
 
 ## 文件传输
 
-- 小文件：`colab upload/download`。
-- 大文件：分片（1.5 MB 上传 / 4 MB 回传），先启动远端任务再流式传，避免空闲回收。
+- 小文件（≤15 MB）：`colab upload/download`。
+- 大文件（>15 MB）：用 `scripts/colab_transfer.py` 自动分片（1.5 MB 上传 / 4 MB 回传 + SHA-256 校验），先启动远端装模型再流式传，避免代理超时与空闲回收：
+
+```bash
+python scripts/colab_transfer.py upload --session video --local big_input.mp4 --remote /content/input.mp4
+python scripts/colab_transfer.py download --session video --remote /content/output.mp4 --local ./output.mp4
+```
+
 - 能在云端 `git clone` 的仓库不要本地上传。
 - 结果下载后做 `ffprobe` 或 SHA-256 校验。
 

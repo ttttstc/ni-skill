@@ -7,6 +7,7 @@ options; `--gpu` acquires exactly the chosen class and verifies VRAM.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -52,8 +53,10 @@ def last_line(text: str) -> str:
 
 def try_new(session: str, gpu: str, timeout: int) -> tuple[bool, str]:
     cmd = ["colab", "new", "-s", session, "--gpu", gpu]
+    env = os.environ.copy()
+    env.setdefault("COLAB_CLI_RETRY_BACKOFF", "1")
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
         return p.returncode == 0, last_line((p.stdout or "") + (p.stderr or ""))
     except Exception as exc:  # noqa: BLE001
         return False, str(exc)

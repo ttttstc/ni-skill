@@ -44,7 +44,7 @@ GPU 脚本和 Colab 手册都在本 skill 内，不需要用户直接调用第�
 0. **先导演、后执行**：用户给题材后，先产出 `director-brief.md`（导演方案 + 技术选型），与用户对齐后才写分镜和生成。
 1. **生成前必须先写完整分镜**：LLM 主动引导用户补全信息，并由 LLM 起草 `storyboard.md`——项目信息、全局约束、镜头表、逐镜完整提示词、首尾帧、音频方案、预算。用户只做确认/修改，不需要自己写分镜。没有分镜，不生成。
 2. **每次生成前必须做 G0 风格确认**：分镜 + 视觉参考、5 秒配音样音、10 秒 BGM 样段、语言/情感/语速、音频方案、比例/时长/分辨率、预算。用户逐条确认后才允许生成。
-3. **G1 关键帧确认**：名画裁切帧、城市 Blender 帧 + 数据充足度报告、i2v 首帧、t2v 参考帧、v2v 源视频检查；确认后才生成。
+3. **G1 关键帧确认**：按 `references/keyframe-inspection.md` 分级检视——先跑 `python scripts/inspect_keyframes.py` 做曝光/洋红缺贴图/尺寸/首尾跨度体检，3D/城市渲染必跑第 1 帧（或白天+夜景双帧探针）并支持趁热微调，纯 t2v 改看草稿 4×2 接触表；确认后才生成。
 4. **G2 样片确认**：先生成 1 段 4–8 秒，由干净上下文的 critic 按 `references/critic.md` 评审；无硬失败且 8 项 ≥ 7 才批量；最多 2 轮。
 5. **G3 成本确认**：批量、720p、A100、双开之前报 CU/积分预算。**Flow 生成前必须让用户选 360p 或 720p**，并报预计积分；不默认替用户选。
 6. **CU 优先**：默认全部走 Colab CU；Flow 只在 H3 不适配、用户指定风格或后端 bake-off 时使用。
@@ -156,6 +156,7 @@ YAML 字段说明见 `references/workflow.md`。
 - `references/backend-matrix.md`：H3 / Flow / Blender 选型与 bake-off。
 - `references/prompt-templates.md`：推文原文提示词 + 镜头语法 + 具体质感词库。
 - `references/aerial-fpv-craft.md`：航拍/FPV 三条高质感路线、6 条硬标准与翻车修法。
+- `references/keyframe-inspection.md`：G1 关键帧分级检视矩阵、6 项维度与趁热微调。
 - `references/china-data.md`、`data-sources.md`、`blender-city.md`。
 - `references/keyframe-interpolation.md`：v2v 不可用时的关键帧插值兜底。
 - `references/v2v.md`：H3 ComfyUI v2v/ref2va 实验模式、通道对比、验收与授权。
@@ -164,6 +165,6 @@ YAML 字段说明见 `references/workflow.md`。
 - `references/pipelines.md`：逐步命令与成本账。
 - `references/colab-cli.md`、`colab-gpu-matrix.md`、`colab-recipes.md`、`colab-pitfalls.md`：GPU 执行层。
 - `references/templates/`：导演方案 + 八个项目模板（含 i2v、v2v、Hyperframes）。
-- `scripts/`：doctor、能力探测、导演/分镜/契约校验、assemble、关键帧、OSM 覆盖、混音、TTS 包装、超分/补帧包装、Colab 兜底关机、Hyperframes 渲染、FFmpeg QA。
+- `scripts/`：doctor、能力探测、导演/分镜/契约校验、assemble、关键帧与 `inspect_keyframes.py`、OSM 覆盖、混音、TTS 包装、超分/补帧包装、`colab_transfer.py` 分片传输、Colab 兜底关机、Hyperframes 渲染、FFmpeg QA。
 - `scripts/colab/`：在 Colab 上运行的 GPU 脚本（含 `blender_render.py`、`realesrgan_upscale.py`、`rife_interpolate.py` 等）。
 - `tests/test_contract.py`：契约与模板 schema 校验。
