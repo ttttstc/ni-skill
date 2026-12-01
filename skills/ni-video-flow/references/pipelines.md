@@ -102,13 +102,20 @@ python scripts/upscale_via_colab.py cut.mp4 --output final_1080p.mp4 --method fl
 ## T4 longform-60s
 
 ```bash
-# 1 镜头表 + 角色参考图
-# 2 每段首帧/尾帧 + 3–6 张参考图
-# 3 H3 逐段生成，末帧接下一段首帧
-# 4 组装 + 超分 + 旁白 + BGM
+# 1 镜头表 + 角色参考图（先过 inspect_keyframes.py 体检）
+python scripts/inspect_keyframes.py refs/*.png keyframes/s1_start.png --sheet refs_sheet.png
+
+# 2 逐段生成并用末帧抽帧接力下一段首帧
+ffmpeg -sseof -0.1 -i clips/s1.mp4 -update 1 -frames:v 1 keyframes/s2_start.png
+python scripts/inspect_keyframes.py keyframes/s2_start.png --strict
+
+# 3 组装 + 可选 H3 音轨去刺耳 EQ + 超分 + 旁白/BGM 混音
+python scripts/assemble.py clips/*.mp4 --output cut.mp4 --mode firstlast --contact-sheet cut_sheet.png
+python scripts/mix_audio.py --video cut.mp4 --h3-deharsh --output cut_clean.mp4
+python scripts/upscale_via_colab.py cut_clean.mp4 --output final_2k.mp4 --method flashvsr --mode turbo --height 1440 --width 2560 --gpu L4
 ```
 
-预算：约 2.5–4 CU。L4 不够 768p 时上 A100，或拆两条 30 秒。
+预算：约 2.5–4 CU（L4 单卡约 0.28 CU/段；A100 768p 11 段长片参考《龙珠》实测约 22.5 CU + 双路 L4 2K 超分约 7.06 CU）。L4 不够 768p 时上 A100，或拆两条 30 秒。
 
 ## T5 audio-post
 

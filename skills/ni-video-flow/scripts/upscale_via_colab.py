@@ -18,6 +18,7 @@ SCRIPTS = {
     "realesrgan": HERE / "colab" / "realesrgan_upscale.py",
 }
 RIFE_SCRIPT = HERE / "colab" / "rife_interpolate.py"
+TRANSFER_SCRIPT = HERE / "colab_transfer.py"
 
 START = """from pathlib import Path
 import subprocess, sys
@@ -107,6 +108,7 @@ def main() -> int:
     ap.add_argument("--mode", default="turbo")
     ap.add_argument("--target-fps", type=float, help="optional 2nd-stage interpolation target fps (e.g. 60) via RIFE")
     ap.add_argument("--deliver-1080p", type=Path, help="optional Lanczos 1920x1080 social-media delivery output")
+    ap.add_argument("--chunk-threshold-mb", type=float, default=15.0, help="auto-chunk files larger than this MB via colab_transfer.py")
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--poll", type=int, default=30)
     ap.add_argument("--guard-minutes", type=float, default=120.0)
@@ -165,8 +167,19 @@ def main() -> int:
         session = args.session
         heartbeat = tmp_path / "heartbeat"
         guard = None
+        threshold_bytes = int(args.chunk_threshold_mb * 1024 * 1024)
+        if args.input.stat().st_size > threshold_bytes and TRANSFER_SCRIPT.exists():
+            upload_input_cmd = [
+                sys.executable, str(TRANSFER_SCRIPT), "upload",
+                "--session", session, "--local", str(args.input),
+                "--remote", "/content/input.mp4",
+                "--threshold-mb", f"{args.chunk_threshold_mb:g}",
+            ]
+        else:
+            upload_input_cmd = ["colab", "upload", "-s", session, str(args.input), "/content/input.mp4"]
+
         commands = [
-            ["colab", "upload", "-s", session, str(args.input), "/content/input.mp4"],
+            upload_input_cmd,
             ["colab", "upload", "-s", session, str(remote), "/content/upscale.py"],
             ["colab", "upload", "-s", session, str(start), "/content/remote_start.py"],
             ["colab", "upload", "-s", session, str(status), "/content/remote_status.py"],
@@ -251,12 +264,28 @@ def main() -> int:
                 return 0
 
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            rc = run(["colab", "download", "-s", session, "/content/output.mp4", str(args.output)], False)
+            if TRANSFER_SCRIPT.exists():
+                dl_cmd = [
+                    sys.executable, str(TRANSFER_SCRIPT), "download",
+                    "--session", session, "--remote", "/content/output.mp4",
+                    "--local", str(args.output), "--threshold-mb", f"{args.chunk_threshold_mb:g}",
+                ]
+            else:
+                dl_cmd = ["colab", "download", "-s", session, "/content/output.mp4", str(args.output)]
+            rc = run(dl_cmd, False)
             if rc != 0:
                 return rc
             if remote_deliver and args.deliver_1080p:
                 args.deliver_1080p.parent.mkdir(parents=True, exist_ok=True)
-                rc = run(["colab", "download", "-s", session, "/content/deliver_1080p.mp4", str(args.deliver_1080p)], False)
+                if TRANSFER_SCRIPT.exists():
+                    dl_1080 = [
+                        sys.executable, str(TRANSFER_SCRIPT), "download",
+                        "--session", session, "--remote", "/content/deliver_1080p.mp4",
+                        "--local", str(args.deliver_1080p), "--threshold-mb", f"{args.chunk_threshold_mb:g}",
+                    ]
+                else:
+                    dl_1080 = ["colab", "download", "-s", session, "/content/deliver_1080p.mp4", str(args.deliver_1080p)]
+                rc = run(dl_1080, False)
             elif args.deliver_1080p:
                 rc = local_deliver_1080p(args.output, args.deliver_1080p, False)
             return rc

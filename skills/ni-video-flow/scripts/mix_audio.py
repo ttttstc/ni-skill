@@ -11,6 +11,8 @@ from pathlib import Path
 
 from _media import FFMPEG, FFPROBE
 
+H3_DEHARSH_EQ = "equalizer=f=2000:t=q:w=1.5:g=-3,equalizer=f=2700:t=q:w=1.2:g=-4,equalizer=f=3400:t=q:w=1.5:g=-3"
+
 
 def probe(path: Path) -> dict:
     p = subprocess.run(
@@ -38,13 +40,36 @@ def main() -> int:
     ap.add_argument("--ducking", action="store_true", default=True)
     ap.add_argument("--no-ducking", dest="ducking", action="store_false")
     ap.add_argument("--replace-audio", action="store_true", help="drop the video's original audio")
+    ap.add_argument("--h3-deharsh", action="store_true", help="apply 3-band EQ (1.8-3.5 kHz cut) to tame MiniMax H3 harshness")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     if not args.video.exists():
         raise SystemExit(f"找不到视频: {args.video}")
-    if not args.voice and not args.bgm:
-        raise SystemExit("至少需要 --voice 或 --bgm")
+    if not args.voice and not args.bgm and not args.h3_deharsh:
+        raise SystemExit("至少需要 --voice、--bgm 或 --h3-deharsh")
+
+    video_has_audio = has_audio(args.video)
+    if args.h3_deharsh and not args.voice and not args.bgm:
+        if not video_has_audio:
+            raise SystemExit("视频没有音轨，无法执行 --h3-deharsh")
+        if args.replace_audio:
+            raise SystemExit("--replace-audio 与单独 --h3-deharsh 冲突")
+        cmd = [
+            FFMPEG, "-y", "-i", str(args.video),
+            "-filter_complex", f"[0:a]{H3_DEHARSH_EQ},alimiter=limit=0.95[a]",
+            "-map", "0:v", "-map", "[a]",
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(args.output),
+        ]
+        if args.dry_run:
+            print(shlex.join(cmd))
+            return 0
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        if p.returncode != 0:
+            raise RuntimeError(p.stderr)
+        print(f"OUTPUT {args.output}")
+        return 0
 
     inputs = ["-i", str(args.video)]
     filters: list[str] = []
@@ -79,8 +104,9 @@ def main() -> int:
         if bgm_label:
             mixes.append(bgm_label)
 
-    if has_audio(args.video) and not args.replace_audio:
-        filters.append(f"[0:a]volume={args.original_gain_db}dB[o]")
+    if video_has_audio and not args.replace_audio:
+        src_chain = f"{H3_DEHARSH_EQ}," if args.h3_deharsh else ""
+        filters.append(f"[0:a]{src_chain}volume={args.original_gain_db}dB[o]")
         mixes.append("[o]")
 
     filters.append(

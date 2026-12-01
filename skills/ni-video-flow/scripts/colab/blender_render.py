@@ -91,6 +91,25 @@ def frames_from_json(path: Path) -> list[tuple[int, str]]:
     return frames
 
 
+def missing_ranges(out_dir: Path, start: int, end: int) -> list[tuple[int, int]]:
+    missing = [
+        f for f in range(start, end + 1)
+        if not ((out_dir / f"frame_{f:04d}.png").exists() and (out_dir / f"frame_{f:04d}.png").stat().st_size > 0)
+    ]
+    if not missing:
+        return []
+    ranges: list[tuple[int, int]] = []
+    seg_s = seg_e = missing[0]
+    for f in missing[1:]:
+        if f == seg_e + 1:
+            seg_e = f
+        else:
+            ranges.append((seg_s, seg_e))
+            seg_s = seg_e = f
+    ranges.append((seg_s, seg_e))
+    return ranges
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--blend", required=True, type=Path)
@@ -102,6 +121,7 @@ def main() -> int:
     ap.add_argument("--device", choices=["OPTIX", "CUDA", "CPU"])
     ap.add_argument("--denoiser", choices=["oidn", "optix", "none"])
     ap.add_argument("--samples", type=int)
+    ap.add_argument("--resume", action="store_true", help="skip existing non-empty frames in --start/--end mode")
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--blender")
     args = ap.parse_args()
@@ -137,19 +157,29 @@ def main() -> int:
             init_args = ["-P", str(init_py)]
 
         if has_seq:
+            ranges = missing_ranges(args.out, args.start, args.end) if args.resume else [(args.start, args.end)]
+            if not ranges:
+                expected = args.end - args.start + 1
+                print(f"OUTPUT {args.out} frames={expected} (all cached)", flush=True)
+                return 0
             pattern = args.out / "frame_####"
-            cmd = [
-                blender, "-b", str(blend), *init_args,
-                "-o", str(pattern), "-F", "PNG",
-                "-s", str(args.start), "-e", str(args.end), "-a",
+            for seg_s, seg_e in ranges:
+                cmd = [
+                    blender, "-b", str(blend), *init_args,
+                    "-o", str(pattern), "-F", "PNG",
+                    "-s", str(seg_s), "-e", str(seg_e), "-a",
+                ]
+                print(" ".join(cmd), flush=True)
+                p = subprocess.run(cmd, capture_output=True, text=True)
+                if p.returncode != 0:
+                    print(p.stdout[-2000:], file=sys.stderr)
+                    print(p.stderr[-2000:], file=sys.stderr)
+                    return p.returncode
+            produced = [
+                args.out / f"frame_{f:04d}.png"
+                for f in range(args.start, args.end + 1)
+                if (args.out / f"frame_{f:04d}.png").exists() and (args.out / f"frame_{f:04d}.png").stat().st_size > 0
             ]
-            print(" ".join(cmd), flush=True)
-            p = subprocess.run(cmd, capture_output=True, text=True)
-            if p.returncode != 0:
-                print(p.stdout[-2000:], file=sys.stderr)
-                print(p.stderr[-2000:], file=sys.stderr)
-                return p.returncode
-            produced = sorted(args.out.glob("frame_*.png"))
             expected = args.end - args.start + 1
             if len(produced) < expected:
                 print(f"FAIL 预期 {expected} 帧，实得 {len(produced)} 帧", file=sys.stderr)
