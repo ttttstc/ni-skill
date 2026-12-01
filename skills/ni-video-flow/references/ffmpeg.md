@@ -36,6 +36,49 @@ ffmpeg -f concat -safe 0 -i list.txt -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a 
 
 `assemble.py --mode firstlast` 走这条路。
 
+## 光流补帧慢放（修正 AI 航拍偏快）
+
+AI 生成的航拍/FPV 常有相机推进偏快问题；直接降帧率会明显卡顿，用 `minterpolate` 补中割帧并同步 `atempo` 放慢原生环境音：
+
+```bash
+# 只对第 2 段做 0.75 倍光流慢放，其余原速，然后 0.70s 交叉淡化 + 头尾淡入淡出 + 出 4x2 接触表
+python scripts/assemble.py s1.mp4 s2.mp4 s3.mp4 s4.mp4 \
+  --output cut.mp4 --mode crossfade --crossfade 0.70 \
+  --slowmo 2:0.75 --fade-in 0.6 --fade-out 1.5 \
+  --contact-sheet cut_sheet.png
+```
+
+单片段光流慢放底层滤镜（`speed=0.75`，`fps` 保持原片帧率如 `24`）：
+
+```bash
+ffmpeg -i in.mp4 \
+  -vf "setpts=(1/0.75)*PTS,minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1" \
+  -af "atempo=0.75" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac out_slow.mp4
+```
+
+## 头尾淡入淡出
+
+```bash
+# 开头 0.6s 淡入，末尾 1.5s 淡出（假设总长 D 秒，st_out = D - 1.5）
+ffmpeg -i cut.mp4 \
+  -vf "fade=t=in:st=0:d=0.6,fade=t=out:st=28.5:d=1.5" \
+  -af "afade=t=in:st=0:d=0.6,afade=t=out:st=28.5:d=1.5" \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac final_faded.mp4
+```
+
+`assemble.py --fade-in 0.6 --fade-out 1.5` 会按最终时长自动计算 `st_out`。
+
+## 4K → 1080p 60fps Lanczos 超采样交付
+
+4K 60fps 母版适合本地存档，直接传 X/公众号容易被重压缩压糊；用 Lanczos 缩小到 1080p 60fps 既抗压又锐利：
+
+```bash
+ffmpeg -i master_4k_60fps.mp4 \
+  -vf "scale=1920:1080:flags=lanczos" \
+  -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p \
+  -c:a copy deliver_1080p_60fps.mp4
+```
+
 ## 音频混音与 ducking
 
 ```bash

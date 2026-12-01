@@ -70,11 +70,14 @@ python scripts/capability_probe.py --json
 选型规则：
 
 - 真实城市/地形、精确运镜 → Blender；否则别上 3D。
+- 航拍/FPV 创作在 D0 必须对照 `references/aerial-fpv-craft.md` 设计四段式空间叙事弧与质感锚点（穿框/穿树冠揭示、光线演变、前景视差、活体交通、路面反射或水面细节）。
+- 招牌文字必须 100% 清晰、几何零漂移、需要黄昏→入夜光追延时（预算约 5 CU/千帧）→ 直接走 **Blender L4 Cycles OptiX 硬渲直出**，不抽 AI 视频盲盒。
+- 航拍/自然风光追求 4K 60fps 细腻质感 → **反转成本顺序**：先 544p/720p 低成本生成原生带音素材 → 光流补帧慢放修正速度 → Colab L4 超分 + 60fps 补帧 → **4K 母版 + 4K→1080p Lanczos 超采样社媒交付**，不要一开始就高价直出 4K。
 - 字幕/标题/图表/说明片 → Hyperframes；简单硬切用 `assemble.py`。
 - 无审核/长片/音频/一致性 → H3；快速草稿/精修 → Flow。
 - v2v 默认只走 H3 ComfyUI 实验模式（需 probe）；不做 Flow UI 手动 v2v 和付费 Omni。
 - A100 只给 H3 768p，不给 Blender。
-- 544p 超分到 1080p 合理；不要承诺原生 4K。
+- 544p 超分到 1080p 合理；不要承诺原生 4K（超分得到的是 AI 估计细节的 4K 母版）。
 
 ## 4. 导演方案
 

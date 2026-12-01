@@ -57,9 +57,23 @@ python scripts/colab/comfyui_h3.py --workflow h3_i2v.json \
   --prompt "Transform this 3D city previsualization ..." --duration 10 --output clips/s1.mp4
 
 # 4 组装 + 超分 + 混音
-python scripts/assemble.py clips/*.mp4 --output cut.mp4 --mode firstlast
+python scripts/assemble.py clips/*.mp4 --output cut.mp4 --mode firstlast --contact-sheet cut_sheet.png
 python scripts/upscale_via_colab.py cut.mp4 --output final_1080p.mp4 --method flashvsr --height 1152 --width 2048 --gpu L4
 python scripts/mix_audio.py --video final_1080p.mp4 --voice voice.wav --bgm bgm.wav --output final.mp4
+```
+
+**自然航拍 / 4K 60fps 高质感增强配方（路线 C，见 `references/aerial-fpv-craft.md`）**：
+
+```bash
+# 对过快镜头（如 s2）做 0.75x 光流慢放 + 0.70s 音画交叉淡化 + 头尾淡入淡出 + 自动接触表
+python scripts/assemble.py clips/s1.mp4 clips/s2.mp4 clips/s3.mp4 clips/s4.mp4 \
+  --output cut_720p.mp4 --mode crossfade --crossfade 0.70 \
+  --slowmo 2:0.75 --fade-in 0.6 --fade-out 1.5 --contact-sheet cut_sheet.png
+
+# 同一台 L4 上串行跑 Real-ESRGAN(general-x4v3) 4K 管道超分 + RIFE 60fps 补帧 + 1080p Lanczos 社媒版
+python scripts/upscale_via_colab.py cut_720p.mp4 --output master_4k_60fps.mp4 \
+  --method realesrgan --model general-x4v3 --width 3840 --height 2160 \
+  --target-fps 60 --deliver-1080p deliver_1080p_60fps.mp4 --gpu L4
 ```
 
 预算：约 1–2 CU。回退：OSM 数据不足改远景；H3 不稳换 Flow 360p。

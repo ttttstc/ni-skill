@@ -71,6 +71,13 @@ class ContractTest(unittest.TestCase):
         self.assertIn("only replace the look with", prompt)
         self.assertIn("no text, no watermark", prompt)
 
+    def test_aerial_craft_doc(self) -> None:
+        doc = ROOT / "references" / "aerial-fpv-craft.md"
+        self.assertTrue(doc.exists(), "missing references/aerial-fpv-craft.md")
+        text = doc.read_text(encoding="utf-8")
+        for token in ["路线 A", "路线 B", "路线 C", "minterpolate", "60fps", "Lanczos", "OptiX"]:
+            self.assertIn(token, text)
+
     def test_scripts_help(self) -> None:
         scripts = sorted(SCRIPTS.glob("*.py")) + sorted(COLAB.glob("*.py"))
         for script in scripts:
@@ -142,6 +149,71 @@ class AssembleTest(unittest.TestCase):
             ])
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertTrue(out.exists())
+
+    def test_slowmo_fade_and_contact_sheet(self) -> None:
+        sys.path.insert(0, str(SCRIPTS))
+        from _media import FFMPEG, FFPROBE
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            clip = tmp_path / "clip.mp4"
+            subprocess.run(
+                [
+                    FFMPEG, "-y",
+                    "-f", "lavfi", "-i", "testsrc=size=160x96:rate=24",
+                    "-f", "lavfi", "-i", "sine=frequency=440",
+                    "-t", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(clip),
+                ],
+                capture_output=True, check=True,
+            )
+            out = tmp_path / "slow.mp4"
+            sheet = tmp_path / "sheet.png"
+            p = run([
+                SCRIPTS / "assemble.py", clip, "--output", out,
+                "--mode", "concat", "--slowmo", "1:0.75",
+                "--fade-in", "0.2", "--fade-out", "0.2",
+                "--contact-sheet", sheet,
+            ])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertTrue(out.exists())
+            self.assertTrue(sheet.exists())
+
+            info = subprocess.run(
+                [
+                    FFPROBE, "-v", "error",
+                    "-show_entries", "format=duration:stream=codec_type",
+                    "-of", "json", str(out),
+                ],
+                capture_output=True, text=True, check=True,
+            )
+            data = json.loads(info.stdout)
+            dur = float(data["format"]["duration"])
+            self.assertGreaterEqual(dur, 1.08)
+            self.assertLessEqual(dur, 1.58)
+            self.assertTrue(any(s.get("codec_type") == "audio" for s in data.get("streams", [])))
+
+
+class UpscaleDryRunTest(unittest.TestCase):
+    def test_realesrgan_rife_deliver_dry_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            src = tmp_path / "input.mp4"
+            src.write_bytes(b"placeholder")
+            out = tmp_path / "master_4k.mp4"
+            deliver = tmp_path / "deliver_1080p.mp4"
+            p = run([
+                SCRIPTS / "upscale_via_colab.py",
+                "--input", src, "--output", out,
+                "--method", "realesrgan", "--model", "general-x4v3",
+                "--width", "3840", "--height", "2160",
+                "--target-fps", "60",
+                "--deliver-1080p", deliver,
+                "--gpu", "L4", "--dry-run",
+            ])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("rife_interpolate.py", p.stdout)
+            self.assertIn("general-x4v3", p.stdout)
+            self.assertIn("--deliver-1080p", p.stdout)
 
 
 class QaTest(unittest.TestCase):

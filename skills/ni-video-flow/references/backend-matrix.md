@@ -11,10 +11,12 @@
 
 ```
 需要精确运镜或真实空间布局？
-├─ 是 → Blender 出关键帧
-│   ├─ 静帧 → i2v：H3（默认）｜Flow（备选）
+├─ 是 → Blender
+│   ├─ 招牌文字必须 100% 清晰 / 零 AI 盲盒 / 光追延时 → Blender L4 Cycles OptiX 硬渲直出（约 5 CU/960 帧）
+│   ├─ 静帧底片 → i2v：H3（默认）｜Flow（备选）
 │   └─ 视频底片 → H3 ComfyUI v2v（实验，需 probe）｜关键帧插值｜Blender 直出
 └─ 否 → 直接生成
+    ├─ 航拍/风景追求 4K 60fps 质感 → 低成本起草（544p/720p）→ 光流慢放 → L4 Real-ESRGAN(general-x4v3) + Practical-RIFE 60fps → 4K 母版 + 1080p Lanczos 交付
     ├─ 无审核/长片/音频/一致性 → H3 544p/768p
     ├─ 要 Flow 风格/精修 → Flow 720p
     ├─ 快速草稿 → Flow 360p

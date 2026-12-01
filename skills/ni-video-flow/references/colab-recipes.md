@@ -26,6 +26,7 @@ tar -xf blender-4.5.9-linux-x64.tar.xz
 - T4 必须 `--denoiser oidn`；默认 optix 会以 rc=1 崩溃。
 - Cycles + OptiX + OIDN；采样 32–96 按测试。
 - 只渲染关键帧时用 `-f 1,31,61,90` 或 Python 脚本设置帧。
+- 整段 Cycles OptiX 硬渲直出（模式 B）：用 `scripts/colab/blender_render.py --blend scene.zip --start 1 --end 960 --engine CYCLES --device OPTIX --denoiser oidn --out /content/frames`，拉回本地后用 `ffmpeg -framerate 24 -i frame_%04d.png` 合成并配音。
 - 输出后用 `ffprobe`/文件数校验帧数。
 
 ## FlashVSR+ 超分
@@ -65,11 +66,15 @@ python -m inference.run_stream \
 
 ## Real-ESRGAN 超分
 
-逐帧方案，简单但可能闪烁；FlashVSR+ 不可用时使用。
+支持默认逐帧 PNG 或 **rawvideo 管道直出 MP4**（推荐用于 4K 长片，避免中间 PNG 撑爆 Colab 磁盘；`h264_nvenc` 不可用时自动回退 `libx264`）：
+
+- `--model x4plus`：通用强质感（`RealESRGAN_x4plus.pth`）；
+- `--model general-x4v3`：更锐利的风景/纹理/建筑细节（`realesr-general-x4v3.pth`），配合 `--target-width 3840 --target-height 2160` 直出 4K；
+- `--deliver-1080p out_1080p.mp4`：同时从 4K Lanczos 下采样输出社媒抗压 1080p 版。
 
 ```bash
 pip install realesrgan
-# 常见 torchvision 兼容补丁
+# 常见 torchvision 兼容补丁（scripts/colab/realesrgan_upscale.py 已内置）
 python - <<'PY'
 import sys, types
 import torchvision.transforms.functional as F
@@ -79,7 +84,19 @@ sys.modules["torchvision.transforms.functional_tensor"] = m
 PY
 ```
 
-流程：`ffmpeg 拆帧 → realesrgan-ncnn-vulkan 或 Python API 逐帧 → ffmpeg 合成 → 保留原音频`。脚本见 `scripts/colab/realesrgan_upscale.py`。
+流程：`读取源帧 → Real-ESRGAN FP16 增强 → rawvideo 管道直喂 ffmpeg（保留原音频）`。脚本见 `scripts/colab/realesrgan_upscale.py`。
+
+## Practical-RIFE 60fps 补帧
+
+在 L4 上将 24fps/30fps 航拍补帧至 60fps（提升平移/推进丝滑度），并保留原环境音与片长；若 Practical-RIFE 未安装，自动回退 FFmpeg `minterpolate`：
+
+```bash
+python scripts/colab/rife_interpolate.py \
+  --input master_4k_24fps.mp4 --output master_4k_60fps.mp4 \
+  --target-fps 60 --deliver-1080p deliver_1080p_60fps.mp4
+```
+
+- 注意：瀑布飞沫、高速喷溅水花等高频随机纹理经 60fps 补帧后偶发局部果冻/重影，出片后务必抽帧目检瀑布与水面区域（见 `references/aerial-fpv-craft.md`）。
 
 ## ComfyUI + MiniMax H3
 
