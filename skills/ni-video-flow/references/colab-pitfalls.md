@@ -22,7 +22,7 @@
 
 **现象**：`colab new --gpu L4` 重试 3 分钟后 503。
 
-**处理**：`scripts/acquire_gpu.py` 已默认注入 `COLAB_CLI_RETRY_BACKOFF=1` 让 CLI 几秒快速失败；回退 T4 或换时段；结果里报告实际卡型。
+**处理**：`scripts/acquire_gpu.py` 已默认注入 `COLAB_CLI_RETRY_BACKOFF=1` 让 CLI 几秒快速失败；查重后只在适配且已授权的机型内轮换。
 
 ## 5. Blender 贴图丢失
 

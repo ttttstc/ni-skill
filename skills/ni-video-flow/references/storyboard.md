@@ -11,7 +11,7 @@
 1. 没有 `storyboard.md`，不生成任何视频。
 2. 每个镜头必须有**完整、可直接复制的提示词**，不能留 `{...}` 占位符。
 3. 提示词必须写清：主体、环境、景别、运镜、光线、材质/风格、负面约束、环境音。
-4. 推文里已给出的提示词逐字复用，不改写。
+4. 逐镜写清起止状态，连续拍摄时复用上一段的尾帧。
 5. 时长加和必须等于成片时长（交叉淡化按重叠扣减）。
 6. 用户改任何镜头，G0/G1 失效，重新确认。
 7. 分镜和 `project.yaml` 的 `shots` 必须一一对应。
@@ -70,18 +70,18 @@
 
 ## 示例：FPV 15 秒
 
-```markdown
-# 分镜脚本：hongkong-fpv-15s
+````markdown
+# 分镜脚本：fpv-15s
 
 ## 1. 项目信息
 - 用途/平台：公众号内文
 - 比例/时长/帧率/分辨率：16:9 / 15s / 24fps / 1080p
-- 视觉风格：香港中环夜景、霓虹、贴地 FPV
+- 视觉风格：蓝调时刻、雨后湿街、贴地 FPV
 - 声音方案：H3 原生环境音，无旁白
 - 预算：1 CU
 
 ## 2. 全局约束
-- 主体/角色一致性：中环天际线与 Two IFC 轮廓不变
+- 主体/角色一致性：街道与玻璃塔楼 轮廓不变
 - 场景/建筑布局：以 Blender 底片为准
 - 禁止项：no text, no watermark, no logo, no warped faces, no flicker
 - 转场规则：首尾帧硬接
@@ -89,9 +89,9 @@
 ## 3. 镜头表
 | # | 时长 | 景别 | 运镜 | 画面内容 | 首帧 | 尾帧 | 转场 | 音频 |
 |---|------|------|------|----------|------|------|------|------|
-| 1 | 5s | 低空 | 贴街疾驰 | 中环街道 | s1_start.png | s1_end.png | 硬接 | 风声/车流 |
-| 2 | 5s | 低空 | 压弯 | 转角 | s2_start.png | s2_end.png | 硬接 | 风声 |
-| 3 | 5s | 仰冲 | 拉升 | Two IFC 玻璃幕墙 | s3_start.png | s3_end.png | — | 风声 |
+| 1 | 5s | 低空 | 贴街疾驰 | 湿街 | s1_start.png | s1_end.png | 硬接 | 风声/车流 |
+| 2 | 5s | 低空 | 压弯 | 转角 | s1_end.png | s2_end.png | 硬接 | 风声 |
+| 3 | 5s | 仰冲 | 拉升 | 塔楼 玻璃幕墙 | s2_end.png | s3_end.png | — | 风声 |
 
 ## 4. 逐镜提示词
 
@@ -100,12 +100,28 @@
 - 尾帧：`keyframes/s1_end.png`
 - 提示词：
 ```text
-Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+Transform this 3D FPV drone previsualization into a continuous low flight above a wet avenue at blue hour. Keep the exact fast FPV banked-roll camera motion at the entrance to the right turn. Hold the street width and vanishing point, only replace the look with reflected shop lights and rain haze. Finish at the corner before the tower. 24 fps, no text, no watermark. Ambient sound: tires on wet pavement and rising wind.
 ```
-- 负面约束：no text, no watermark, no logo
-- 音频：H3 原生环境音
-- 验收点：建筑轮廓不漂移、速度感足
+- 验收点：入弯前道路宽度稳定，保持前进
+
+### Shot 2
+- 首帧：`keyframes/s1_end.png`
+- 尾帧：`keyframes/s2_end.png`
+- 提示词：
+```text
+Enter the same right turn at roof height. Roll right past the corner, keeping the near pillar on the right and the glass tower ahead. Ease the roll back to level at the foot of the tower, maintaining forward speed and blue-hour reflections. 24 fps, no text, no watermark. Ambient sound: a short wind surge over continuous traffic.
 ```
+- 验收点：右倾后回正，塔楼仍在正前方
+
+### Shot 3
+- 首帧：`keyframes/s2_end.png`
+- 尾帧：`keyframes/s3_end.png`
+- 提示词：
+```text
+From level flight at the tower base, pitch up along the glass facade. Keep the vertical mullions stable and the same blue-hour sky reflected in the windows. Clear the roof, ease forward and reveal the distant skyline without a cut. 24 fps, no text, no watermark. Ambient sound: traffic fades into open wind.
+```
+- 验收点：幕墙竖线无扭曲，屋顶揭示无跳切
+````
 
 ## 确认清单（G0）
 

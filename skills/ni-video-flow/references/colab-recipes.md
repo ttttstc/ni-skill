@@ -62,7 +62,7 @@ python -m inference.run_stream \
 
 - 输入宽高必须能被 128 整除。16:9 用 2048×1152；9:16 用 1152×2048；4K 用 3840×2176（约 16:9）。
 - 2K（`2560×1440`）实测基线：`Turbo TC2`（`--temporal-compression 2`）在 L4 22.5 GB 上峰值显存 `19.05 GB` 零 offload；2× L4 并行吞吐 `0.534 fps` 比单卡 A100 快 20% 且省 62% 算力（单账号上限 2 台 L4）。
-- 边界规则：Google Flow 自产 ≤10 秒片源升 1080p 优先用 `gflow video upscale --scale 1080p`（免费）；非 Flow 片源或 2K/4K 再上 Colab。
+- 边界规则：Google Flow 自产 ≤10 秒片源升 1080p 优先用 `gflow video upscale --scale 1080p`（先确认当前账号报价）；非 Flow 片源或 2K/4K 再上 Colab。
 - 大运动视频 `--temporal-compression 2` 或 `1`。
 - 长视频 `--decode-every 28` 降显存。
 - CLI 会保留输入帧率和音频。

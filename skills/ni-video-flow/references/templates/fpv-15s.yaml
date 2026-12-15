@@ -1,4 +1,4 @@
-# T3 穿越机模式（fpv）：3D 预演精确运镜：3 段 × 5 秒，总 15 秒；提示词为推文原文
+# FPV 首尾帧生成示例，允许段内漂移。严格轨迹用 Blender 直出。
 project: fpv-15s
 mode: fpv
 storyboard: storyboard.md
@@ -16,7 +16,7 @@ inputs:
 
 style:
   reference: null
-  notes: "香港中环夜景、霓虹、贴地 FPV；运镜由 Blender 锁死"
+  notes: "蓝调时刻，湿街低飞、右转、沿玻璃塔楼仰冲，Blender 提供边界帧"
 
 voice:
   model: null
@@ -35,23 +35,23 @@ shots:
     start_frame: keyframes/s1_start.png
     end_frame: keyframes/s1_end.png
     prompt: |
-      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+      Transform this 3D FPV drone previsualization into a continuous low flight above a wet avenue at blue hour. Keep the exact fast FPV banked-roll camera motion at the entrance to the right turn. Hold the street width and vanishing point, only replace the look with reflected shop lights and rain haze. Finish at the corner before the tower. 24 fps, no text, no watermark. Ambient sound: tires on wet pavement and rising wind.
     backend: h3
     resolution: 544p
     duration: 5
   - id: s2
-    start_frame: keyframes/s2_start.png
+    start_frame: keyframes/s1_end.png
     end_frame: keyframes/s2_end.png
     prompt: |
-      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+      Enter the same right turn at roof height. Roll right past the corner, keeping the near pillar on the right and the glass tower ahead. Ease the roll back to level at the foot of the tower, maintaining forward speed and blue-hour reflections. 24 fps, no text, no watermark. Ambient sound: a short wind surge over continuous traffic.
     backend: h3
     resolution: 544p
     duration: 5
   - id: s3
-    start_frame: keyframes/s3_start.png
+    start_frame: keyframes/s2_end.png
     end_frame: keyframes/s3_end.png
     prompt: |
-      Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+      From level flight at the tower base, pitch up along the glass facade. Keep the vertical mullions stable and the same blue-hour sky reflected in the windows. Clear the roof, ease forward and reveal the distant skyline without a cut. 24 fps, no text, no watermark. Ambient sound: traffic fades into open wind.
     backend: h3
     resolution: 544p
     duration: 5

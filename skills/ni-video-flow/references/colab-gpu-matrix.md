@@ -31,9 +31,9 @@
 | 111 秒 2K《龙珠》全片（生成 + 双路 L4 超分） | A100 + 2×L4 | 约 29.6 |
 | 111 秒 2K 超分（FlashVSR+ Turbo TC2，峰值 19.05 GB，2×L4 并行省 62%） | 2×L4 | 7.06 |
 
-## 抢卡前先问
+## 按任务筛选已授权机型
 
-每次开 Colab 前，先问用户抢哪类机器；脚本不自动选、不自动切换。
+申请顺序和停止条件见 `colab-cli.md`。
 
 | 任务 | 推荐 | 备选 | 不适用 |
 |---|---|---|---|
@@ -41,21 +41,6 @@
 | 冒烟（Blender / ffmpeg / probe） | T4 15GB | L4 24GB | A100（浪费） |
 | 超分 | L4 24GB | A100 80GB（贵） | T4（仅小片段） |
 | Blender | L4 24GB（RT Core） | T4 冒烟 | A100（不划算） |
-
-```bash
-# 先给用户看选项
-python scripts/acquire_gpu.py --task h3 --recommend
-
-# 用户选定后再抢
-python scripts/acquire_gpu.py --session video --task h3 --gpu A100
-python scripts/acquire_gpu.py --session video --task h3 --gpu L4
-python scripts/acquire_gpu.py --session video --task smoke --gpu T4
-```
-
-- H3 拿到 A100 80GB 就直接 768p；L4 24GB 就 544p。
-- L4 验到 16GB：`colab stop`，报告 `UNUSABLE`，问用户重抢还是换 A100。
-- T4 只用于冒烟；H3 明确拒绝 T4。
-- 用户没选之前，不执行 `colab new`。
 
 ## 只有 T4 时的生成流程
 
@@ -101,7 +86,7 @@ D0 导演方案 / storyboard
 | 111 秒 2K 长片生成（11 段） | A100 80GB | 80.78 GB（98.6%，零 OOM） |
 
 - **Pro 不保证 24GB 显存**：有创作者实际只分到 16GB；开工前先 `nvidia-smi` 看本次真实显存。
-- 只有 15–16GB 时：H3 走 480p 量化权重，或 Blender 走 T4 光追；不要硬上 768p。
+- 只有 15–16GB 时不跑 H3。
 - Ultra 实测可双开 L4；Pro 同型号双开常见 412。
 
 ## 选卡规则（田忌赛马铁律）
@@ -115,8 +100,7 @@ D0 导演方案 / storyboard
 
 ## 缺货与回退
 
-- L4 返回 503：`COLAB_CLI_RETRY_BACKOFF=1` 让 CLI 快速失败，脚本回退 T4 或稍后重试。
-- 回退顺序：L4 → T4（降分辨率/降采样）→ 换时段。
+- 503 时按 `colab-cli.md` 查重后在已授权机型内轮换，不自动降到 T4。
 - 不静默降级：回退后必须在结果里报告实际卡型、显存和耗时。
 
 ## 账单复核

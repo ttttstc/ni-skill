@@ -40,6 +40,7 @@
         "./skills/ni-readme-guide",
         "./skills/ni-design-with-docs",
         "./skills/ni-book-downloader",
+        "./skills/ni-colab-rent",
         "./skills/ni-explain"
       ]
     }

@@ -2,7 +2,7 @@
 
 - 输入：文案或脚本、H3/Flow/Blender 片段、图片/图表、旁白、BGM。
 - 输出：HTML composition + 确定性 MP4。
-- 适合：说明片、launch video、字幕/标题/图表、代码 diff、PR walkthrough、UGC/播客剪辑、remake。
+- 适合：说明片、launch video、字幕/标题/图表、代码 diff、PR walkthrough、UGC/播客剪辑。
 - 不适合：真实城市航拍、名画动效、FPV 预演、生成式实拍。
 
 ## 步骤

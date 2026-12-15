@@ -91,9 +91,10 @@ def main() -> int:
             errors.append(f"{sid}: 提示词太短（{len(prompt)} 字符）")
         if PLACEHOLDER.search(prompt):
             errors.append(f"{sid}: 提示词仍有占位符 {PLACEHOLDER.findall(prompt)}")
-        if not shot.get("start_frame") and mode != "v2v":
+        shot_mode = mode if mode == "v2v" else shot.get("mode", mode)
+        if not shot.get("start_frame") and shot_mode not in {"v2v", "t2v"}:
             errors.append(f"{sid}: 缺少 start_frame")
-        if mode == "v2v" and not (shot.get("source_video") or (project.get("inputs") or {}).get("source_video")):
+        if shot_mode == "v2v" and not (shot.get("source_video") or (project.get("inputs") or {}).get("source_video")):
             errors.append(f"{sid}: v2v 需要 source_video")
         if float(shot.get("duration") or 0) <= 0:
             errors.append(f"{sid}: duration 必须 > 0")

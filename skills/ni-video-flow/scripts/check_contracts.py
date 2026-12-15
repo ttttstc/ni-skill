@@ -48,7 +48,11 @@ def check_shot_plan(path: Path, errors: list[str], warnings: list[str]) -> tuple
         for key in SHOT_KEYS:
             if not shot.get(key):
                 errors.append(f"shot-plan {sid}: 缺少 {key}")
-        if not shot.get("start_frame") and not shot.get("source_video"):
+        mode = data.get("mode")
+        shot_mode = mode if mode == "v2v" else shot.get("mode", mode)
+        if shot_mode == "v2v" and not shot.get("source_video"):
+            errors.append(f"shot-plan {sid}: v2v 需要 source_video")
+        elif shot_mode != "t2v" and not shot.get("start_frame") and not shot.get("source_video"):
             errors.append(f"shot-plan {sid}: 缺少 start_frame 或 source_video")
     return ids, durations
 

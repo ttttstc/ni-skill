@@ -2,7 +2,7 @@
 
 > CU 是估算，首次跑完用 `colab usage` 前后差值校准。`upscale_via_colab.py` / `tts_narrate.py` 会自动启动 `colab_guard.py` watchdog 并在 `finally` 里 `colab stop`；自己写会话脚本时也必须加。
 >
-> H3 抢卡：每次先问用户 A100/L4/T4；A100 80GB → 768p；L4 24GB（22.5GB 可用）→ 544p；L4 16GB 不可用；T4 只用于冒烟。模板默认 544p，A100 上把 `resolution` 改 `768p`。
+> 租机按 colab-cli.md 和已授权机型范围执行。下面的 GPU 命令在就绪的运行环境中执行，先上传脚本和输入，工作流 JSON 为外部依赖。
 >
 > Flow 回退：每次先让用户选 360p/720p，并跑 `python scripts/flow_quote.py --seconds <秒> --compare` 报积分；不要默认选 360p。
 
@@ -46,9 +46,9 @@ python scripts/mix_audio.py --video final_1080p.mp4 --voice voice.wav --bgm bgm.
 python scripts/check_osm_coverage.py --bbox "39.88,116.36,39.93,116.42" --out data_report.json
 
 # 2 Blender 关键帧（3 段 × 10 秒）
-python scripts/keyframes_from_previs.py --frames 720 --segments 3 --output shots.json
+python scripts/keyframes_from_previs.py --frames 721 --segments 3 --out shots.json
 # 在 Colab 上渲染首/尾帧
-colab run --gpu L4 scripts/colab/blender_render.py -- \
+python scripts/colab/blender_render.py \
   --blend city.zip --frames-from shots.json --out /content/keyframes
 
 # 3 生成（每段首尾帧）
@@ -76,20 +76,24 @@ python scripts/upscale_via_colab.py cut_720p.mp4 --output master_4k_60fps.mp4 \
   --target-fps 60 --deliver-1080p deliver_1080p_60fps.mp4 --gpu L4
 ```
 
-预算：约 1–2 CU。回退：OSM 数据不足改远景；H3 不稳换 Flow 360p。
+预算：约 1–2 CU。回退：OSM 数据不足改远景；H3 不稳时经确认再换 Flow。
 
 ## T3 fpv-15s：穿越机模式
 
+先跑 `python scripts/route_video.py fpv --exact`。严格轨迹走直出，在已配置的 Colab 中先用 `python scripts/colab/blender_render.py --blend fpv.zip --frames 1 --out probe` 检查单帧。短样通过后执行 `python scripts/colab/blender_render.py --blend fpv.zip --start 1 --end 360 --out frames --resume`，按 24 fps 编码。转台同理，按转台帧数和帧率调整。
+
+以下是允许漂移的 H3 分支。15 秒有 360 个帧间隔，预演需包含第 361 帧作为结束锚点。边界为 1、121、241、361。若换成 Flow，沿用同样的锚点，查 gflow-cli.md 的首尾帧命令并确认模型支持 5 秒。
+
 ```bash
 # 1 Blender 预演：3 段 × 5 秒，渲染首/尾帧
-python scripts/keyframes_from_previs.py --frames 360 --segments 3 --output shots.json
-colab run --gpu L4 scripts/colab/blender_render.py -- \
+python scripts/keyframes_from_previs.py --frames 361 --segments 3 --out shots.json
+python scripts/colab/blender_render.py \
   --blend fpv.zip --frames-from shots.json --out /content/keyframes
 
-# 2 生成：直接复用推文原文 FPV 提示词
+# 2 允许段内漂移才做首尾帧生成。按 YAML 分段替换输入、提示词和输出。
 python scripts/colab/comfyui_h3.py --workflow h3_i2v.json \
   --image keyframes/s1_start.png --end-image keyframes/s1_end.png \
-  --prompt "Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic." \
+  --prompt "Transform this 3D FPV drone previsualization into a continuous low flight above a wet avenue at blue hour. Keep the exact fast FPV banked-roll camera motion at the entrance to the right turn. Hold the street width and vanishing point, only replace the look with reflected shop lights and rain haze. Finish at the corner before the tower. 24 fps, no text, no watermark. Ambient sound: tires on wet pavement and rising wind." \
   --duration 5 --output clips/s1.mp4
 
 # 3 组装 + 超分
@@ -173,7 +177,7 @@ python scripts/qa_check.py --video final_1080p.mp4 --expected-duration 15 --expe
 
 ## T6 Hyperframes
 
-说明片、launch video、字幕/标题/图表、代码 diff、UGC/播客剪辑、remake：见 `references/hyperframes.md` 和 `templates/hyperframes-explainer-60s.yaml`。
+说明片、launch video、字幕/标题/图表、代码 diff、UGC/播客剪辑：见 `references/hyperframes.md` 和 `templates/hyperframes-explainer-60s.yaml`。
 
 ```bash
 npx hyperframes init video-project

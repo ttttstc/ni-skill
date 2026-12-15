@@ -53,7 +53,7 @@
 
 ### G1.5 结构化契约
 
-G1 后写 `shot-plan.json`；第一次生成前写 `asset-manifest.csv`；组装前写 `edit-map.csv`。`check_contracts.py` 不过，不进 G2/G3。
+G1 后写 `shot-plan.json`；第一次生成前写 `asset-manifest.csv` 和预计剪辑表 `edit-map.csv`，组装前用实测时长更新。纯文生将已确认的提示词文件列作输入素材。`check_contracts.py` 不过，不进 G2/G3。
 
 ### G3 成本确认
 
@@ -63,7 +63,7 @@ G1 后写 `shot-plan.json`；第一次生成前写 `asset-manifest.csv`；组装
 
 ```yaml
 project: hongkong-fpv          # 项目 slug
-mode: fpv                     # painting | i2v | v2v | city3d | fpv | longform | audio-post | hyperframes
+mode: fpv                     # painting | i2v | t2v | v2v | turntable | city3d | fpv | longform | audio-post | hyperframes
 director_brief: director-brief.md  # D0 导演方案，生成前必须对齐
 storyboard: storyboard.md      # 分镜脚本，生成前必须确认
 aspect: "16:9"                 # 16:9 | 9:16
@@ -99,8 +99,8 @@ shots:
     start_frame: keyframes/s1_start.png
     end_frame: keyframes/s1_end.png
     prompt: "..."              # 模板原文或填空题
-    backend: h3                # h3 | flow
-    model: omni-1.2-flash      # flow 时使用
+    backend: h3                # colab | h3 | flow
+    model: null                # flow 时使用
     resolution: 544p
     duration: 5
 
@@ -132,4 +132,5 @@ gates:
 - `backend: h3` 时 `model` 留空；`backend: flow` 时填 `omni-1.2-flash` 或 `veo-fast`。
 - `resolution` 对 H3 只允许 `480p`/`544p`（L4）；`768p` 必须 A100。
 - `budget.cu_max` 是硬上限；超了停下来问用户，不自动加卡。
-- `gates` 全部 `confirmed` 前，不调用生成脚本。
+- D0、G0、G1 确认并获样片预算授权后才能试生成。G2 样片与 G3 成本确认后才可批量。
+- 直出用 `backend: colab`，输入为场景文件，记录起止帧、帧率和试渲首帧。纯文生镜头声明 `mode: t2v`，不填伪造首帧。仅超分时直接按原片执行后期，无需虚构生成镜头。
