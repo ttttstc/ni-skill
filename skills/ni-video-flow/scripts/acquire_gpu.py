@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ask-first Colab GPU acquisition. The user chooses A100 / L4 / T4 each time.
+"""Single attempt for one authorized GPU class. The caller handles rotation.
 
 No automatic switching and no automatic T4. `--recommend` prints task-specific
 options; `--gpu` acquires exactly the chosen class and verifies VRAM.
@@ -85,7 +85,7 @@ def print_recommendations(task: str) -> None:
     print(f"RECOMMEND task={task}")
     for line in RECOMMENDATIONS[task]:
         print(f"- {line}")
-    print("NEED_USER_CHOICE 问用户抢哪类机器：A100 / L4 / T4；不要自动选。")
+    print("NEED_USER_CHOICE 按已授权的机型范围指定 --gpu，授权不明时先确认。")
 
 
 def main() -> int:
@@ -128,7 +128,7 @@ def main() -> int:
     ok, detail = try_new(args.session, args.gpu, args.timeout)
     if not ok:
         print(f"UNAVAILABLE {args.gpu}: {detail}", file=sys.stderr)
-        print("NEED_USER_DECISION 问用户是否换一类机器重试，不自动切换。", file=sys.stderr)
+        print("NEED_USER_DECISION 先查会话，只有确认缺卡且未分配时才按授权范围轮换。", file=sys.stderr)
         return 2
 
     vram, output = probe_vram(args.session)

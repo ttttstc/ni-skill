@@ -63,8 +63,23 @@ class ContractTest(unittest.TestCase):
                 else:
                     self.assertTrue(shot.get("source_video"), f"{path.name} {shot.get('id')}")
 
-    def test_fpv_prompt_verbatim(self) -> None:
+    def test_fpv_sequence(self) -> None:
         data = yaml.safe_load((TEMPLATES / "fpv-15s.yaml").read_text(encoding="utf-8"))
+        shots = data["shots"]
+        self.assertEqual(len({s["prompt"] for s in shots}), 3)
+        for previous, current in zip(shots, shots[1:]):
+            self.assertEqual(previous["end_frame"], current["start_frame"])
+        example = json.loads((TEMPLATES / "shot-plan.example.json").read_text(encoding="utf-8"))
+        for key in ("id", "start_frame", "end_frame", "prompt"):
+            self.assertEqual([s[key].strip() for s in shots], [s[key] for s in example["shots"]])
+        with tempfile.TemporaryDirectory() as tmp:
+            board = Path(tmp) / "storyboard.md"
+            text = (TEMPLATES.parent / "storyboard.md").read_text(encoding="utf-8")
+            board.write_text(text.split("````markdown")[1].split("````")[0], encoding="utf-8")
+            result = run([SCRIPTS / "check_storyboard.py", "--storyboard", board,
+                          "--project", TEMPLATES / "fpv-15s.yaml"])
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertNotIn("不完全一致", result.stdout)
         prompt = data["shots"][0]["prompt"]
         self.assertIn("Transform this 3D FPV drone previsualization", prompt)
         self.assertIn("Keep the exact fast FPV banked-roll camera motion", prompt)
@@ -483,6 +498,46 @@ class FlowQuoteTest(unittest.TestCase):
         self.assertEqual(data["credits"]["720p"], 90)
 
 
+class RoutingTest(unittest.TestCase):
+    def test_routes(self) -> None:
+        for args, backend, operation, previs in [
+            ("remake", "rea-video", "decompose", False),
+            ("fpv --exact", "colab", "blender-render", False),
+            ("turntable", "colab", "blender-render", False),
+            ("city3d --draft", "flow", "first-last", True),
+            ("fpv --backend h3", "h3", "first-last", True),
+            ("painting", "h3", "painting", False),
+            ("t2v --draft", "flow", "t2v", False),
+            ("longform", "h3", "longform", False),
+            ("i2v --backend flow", "flow", "i2v", False),
+            ("v2v", "h3", "v2v-probe", False),
+            ("upscale", "colab", "upscale", False),
+            ("upscale --flow-source", "flow", "upscale", False),
+            ("hyperframes", "post", "hyperframes", False),
+            ("audio-post", "post", "audio-post", False),
+        ]:
+            with self.subTest(args=args):
+                result = run([SCRIPTS / "route_video.py", *args.split()])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), dict(backend=backend, operation=operation, previs=previs))
+
+    def test_remake_defers_generation_choices(self) -> None:
+        result = run([SCRIPTS / "route_video.py", "remake", "--backend", "h3", "--exact"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        route = json.loads(result.stdout)
+        self.assertEqual(route["backend"], "rea-video")
+        self.assertEqual(route["operation"], "decompose")
+        self.assertEqual(route["shot_constraints"], {"backend": "h3", "exact": True, "draft": False})
+
+    def test_conflicts(self) -> None:
+        for args in ("v2v --backend flow", "fpv --exact --backend h3", "upscale --backend flow",
+                     "audio-post --backend h3", "t2v --backend colab"):
+            with self.subTest(args=args):
+                result = run([SCRIPTS / "route_video.py", *args.split()])
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse(result.stdout)
+
+
 class ContractsTest(unittest.TestCase):
     def _make(self, tmp: Path, valid: bool = True) -> None:
         (tmp / "s1.png").write_bytes(b"x")
@@ -509,6 +564,24 @@ class ContractsTest(unittest.TestCase):
             "s1,clips/s1.mp4,0,5,cut,5\n",
             encoding="utf-8",
         )
+
+    def test_text_only_shot_requires_explicit_mode(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make(root)
+            path = root / "shot-plan.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            shot = data["shots"][0]
+            del shot["start_frame"]
+            board = root / "storyboard.md"
+            board.write_text("### Shot 1\n```text\n" + shot["prompt"] + "\n```\n", encoding="utf-8")
+            for mode, expected in (("t2v", 0), ("i2v", 1), ("v2v", 1)):
+                shot["mode"] = mode
+                path.write_text(json.dumps(data), encoding="utf-8")
+                for cmd in ([SCRIPTS / "check_storyboard.py", "--storyboard", board, "--project", path],
+                            [SCRIPTS / "check_contracts.py", "--project-dir", root]):
+                    result = run(cmd)
+                    self.assertEqual(result.returncode, expected, result.stdout)
 
     def test_valid(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

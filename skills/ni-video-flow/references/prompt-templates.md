@@ -2,19 +2,19 @@
 
 ## 规则
 
-1. 推文里已给出的提示词，**逐字复用，不改写**。
-2. 模板只填占位符；不改结构。
+1. 用实际场景、光线和动作重写示例，明确哪些元素不可变。
+2. 连续镜头逐段描述入场、动作和出场，避免每段重复起飞。
 3. 不写“电影感”“高级感”这类空词；写相机、光线、材质、声音。
 4. 每条都带 `no text, no watermark` 和 `Ambient sound:`。
 5. 生成前把最终提示词原文给用户看一遍，和 G0 一起确认。
 
-## 穿越机/FPV 重绘（博文原文，逐字复用）
+## 穿越机/FPV 重绘（低飞入弯示例）
 
 ```text
-Transform this 3D FPV drone previsualization into hyper-realistic cinema FPV racing drone footage blasting low at car-roof height down Central Hong Kong's skyscraper canyon at night, banking sharply around a turn and rocketing straight up the illuminated glass facade of Two IFC. Keep the exact fast FPV banked-roll camera motion, speed ramp, and building silhouettes — only replace the look with ultra-real glowing skyscrapers, dense neon Hong Kong signage, bright street traffic headlights, shimmering glass reflections, crisp night haze. Shot on DJI Avata cinema FPV drone, 24fps, no text, no watermark. Ambient sound: thrilling FPV aerodynamic wind whoosh, rapid speed rush past skyscrapers, distant urban traffic.
+Transform this 3D FPV drone previsualization into a continuous low flight above a wet avenue at blue hour. Keep the exact fast FPV banked-roll camera motion at the entrance to the right turn. Hold the street width and vanishing point, only replace the look with reflected shop lights and rain haze. Finish at the corner before the tower. 24 fps, no text, no watermark. Ambient sound: tires on wet pavement and rising wind.
 ```
 
-换城市/地标时，只替换 `Central Hong Kong`、`Two IFC` 和霓虹描述；`Keep the exact ...` 与 `only replace the look with ...` 结构不动。
+换地点时重新核对净空、转向与速度。完整三段见 `templates/fpv-15s.yaml`。
 
 ## 城市航拍（参数化模板）
 

@@ -18,7 +18,6 @@ Hyperframes 是 HeyGen 开源的 AI 视频编辑器/框架（Apache-2.0，93k+ s
 | 字幕、标题、角标、数据图表、UI 动效 | HTML/CSS 精确排版，比 ffmpeg drawtext 强得多 |
 | 代码 diff / PR walkthrough / changelog | 动画代码块和 diff，适合技术内容 |
 | 播客 / UGC 多机位剪辑 | 切人、清理声音、加字幕、加音乐 |
-| Remake 一条参考视频 | `/reverse-any-video` 把参考片重建成可编辑项目 |
 | 生成片段的后期包装 | 把 H3/Flow/Blender 片段作为 `<video>` 放进去，加标题/字幕/图表后统一渲染 |
 | Figma / Remotion / Lottie 迁移 | 对应 skill 可把现有资产接进来 |
 
@@ -95,9 +94,7 @@ H3/Flow/Blender 片段 → assets/clip_*.mp4
 - 比 `assemble.py` 的交叉淡化更适合文字/字幕/图表多的片子。
 - 简单硬切/交叉淡化仍用 `assemble.py`，别为简单拼接引入 HTML。
 
-### 模式 C：Remake
-
-用 Hyperframes 的 `/reverse-any-video` skill 把参考视频重建成可编辑项目，再替换素材/文案/品牌。
+参考视频统一按 [复刻流程](remake.md) 拆解。这里只接收已确认的字幕、版式和动效时间点。
 
 ## 验收
 

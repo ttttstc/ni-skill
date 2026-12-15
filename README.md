@@ -64,13 +64,14 @@ ni-video-flow 需要 ffmpeg/ffprobe、Python（Pillow、PyYAML）；生成走 Go
 
 | 场景 | 技能与用途 |
 |---|---|
+| 云端算力 | [ni-colab-rent](./skills/ni-colab-rent/SKILL.md)：租用 Colab GPU，按 L4 24GB → A100 的顺序循环抢机，支持验机和停机计费核对 |
 | 任务深化 | [be-ambitious](./skills/be-ambitious/SKILL.md)：保持任务目标与范围，明确专业做法、原始材料、具体工具和外部验收，用动作与预期效果重写提示词；[安装与来源](./skills/be-ambitious/README.md) |
 | 资料整理 | [ni-url2md](./skills/ni-url2md/SKILL.md)：网页转 Markdown；[ni-video2md](./skills/ni-video2md/SKILL.md)：公开视频本地转写；[douyin-bulk-transcript-exporter](./skills/douyin-bulk-transcript-exporter/SKILL.md)：抖音博主逐字稿批量归档；[ni-book-downloader](./skills/ni-book-downloader/SKILL.md)：按书名下载电子书，严格区分文字版与 PDF |
 | 学习与研究 | [ni-fde-copilot](./skills/ni-fde-copilot/SKILL.md)：专业资料学习蓝图与指南；[ni-unknown-first](./skills/ni-unknown-first/SKILL.md)：识别未知与下一步；[ni-research](./skills/ni-research/SKILL.md)：深度研究、讨论结论与文章大纲 |
 | 产品与架构 | [ni-design-with-docs](./skills/ni-design-with-docs/SKILL.md)：产品架构基线；[think-like-architect](./skills/think-like-architect/SKILL.md)：首层架构决策 |
 | 写作与表达 | [ni-radar](./skills/ni-radar/SKILL.md)：选题推荐；[ni-writer](./skills/ni-writer/SKILL.md)：文章写作；[ni-book-writer](./skills/ni-book-writer/SKILL.md)：书稿与章节；[ni-tech-report](./skills/ni-tech-report/SKILL.md)：技术汇报；[ni-explain](./skills/ni-explain/SKILL.md)：讲清楚（技术方案/汇报）；[ni-readme-guide](./skills/ni-readme-guide/SKILL.md)：中英文 README；[ni-poetry-book](./skills/ni-poetry-book/SKILL.md)：诗词、史料和技术文章排成可校验 PDF 书籍 |
 | 文章处理 | [ni-inspect](./skills/ni-inspect/SKILL.md)：发布前检查；[ni-formatter](./skills/ni-formatter/SKILL.md)：排版；[ni-article-image-gen](./skills/ni-article-image-gen/SKILL.md)：配图提示词；[ni-draft](./skills/ni-draft/SKILL.md)：推送微信草稿箱 |
-| 视觉创作 | [ni-poster](./skills/ni-poster/SKILL.md)：ZINE 风格海报与纪实照片超现实重构（五种模式）；[ni-picarts](./skills/ni-picarts/SKILL.md)：金属浅浮雕、东方色域地景海报、照片厚涂微景观海报；[ni-3d-model](./skills/ni-3d-model/SKILL.md)：多视图审核与带纹理 GLB 生成验收；[ni-wanghong-handwritten-style](./skills/ni-wanghong-handwritten-style/SKILL.md)：王虹手写风 PPT 或视频；[ni-live-panel](./skills/ni-live-panel/SKILL.md)：可单步播放、编辑文字的动态架构图；[ni-video-flow](./skills/ni-video-flow/SKILL.md)：导演式规划 + 分镜驱动的风格化视频（名画、城市航拍、穿越机/FPV、长片、Hyperframes 包装） |
+| 视觉创作 | [ni-poster](./skills/ni-poster/SKILL.md)：ZINE 风格海报与纪实照片超现实重构（五种模式）；[ni-picarts](./skills/ni-picarts/SKILL.md)：金属浅浮雕、东方色域地景海报、照片厚涂微景观海报；[ni-3d-model](./skills/ni-3d-model/SKILL.md)：多视图审核与带纹理 GLB 生成验收；[ni-wanghong-handwritten-style](./skills/ni-wanghong-handwritten-style/SKILL.md)：王虹手写风 PPT 或视频；[ni-live-panel](./skills/ni-live-panel/SKILL.md)：可单步播放、编辑文字的动态架构图；[ni-video-flow](./skills/ni-video-flow/SKILL.md)：用 rea-video 拆解参考片并规划复刻，按镜头选择 Colab 直出、MiniMax H3 或 Google Flow，支持名画、航拍、FPV、转台、长片和 Hyperframes 包装 |
 
 需要串联文章生产时，用 [ni-article-workflow](./skills/ni-article-workflow/SKILL.md) 从选题、研究和大纲推进到初稿，支持断点续跑。默认先确认研究结论、大纲和写作授权；审稿、配图、排版与推送草稿箱另行调用。
 

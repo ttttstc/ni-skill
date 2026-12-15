@@ -4,7 +4,7 @@
 
 ## 背景
 
-默认不走 Flow UI 手动 v2v，也不用付费 Omni。免费、可自动化的替代是：**把 3D 预演切成短段，渲染每段首/尾帧，再用 i2v 首尾帧插值**。
+默认不走 Flow UI 手动 v2v，也不用付费 Omni。按所选后端消耗 CU 或积分、可自动化的替代是：**把 3D 预演切成短段，渲染每段首/尾帧，再用 i2v 首尾帧插值**。
 
 ## 流程
 
@@ -12,7 +12,7 @@
 Blender 相机路径
 → 按 4–6 秒切段
 → 每段渲染 start.png / end.png
-→ H3 或 Flow i2v：--initial-frame start.png --end-frame end.png
+→ H3 用 --image 和 --end-image，Flow i2v 用 --initial-frame start.png --end-frame end.png
 → AI 在两端之间插值运动
 → 多段首尾相接
 → ffmpeg 组装
@@ -30,7 +30,7 @@ Blender 相机路径
 
 ## 提示词
 
-沿用 FPV 原文模板，或城市航拍模板；强调：
+按实际运动改写 FPV 示例，或城市航拍模板；强调：
 
 ```text
 Keep the exact camera position and framing between the first and last frame. Interpolate the motion smoothly. Do not change the building layout.

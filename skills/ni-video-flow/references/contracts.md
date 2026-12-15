@@ -26,7 +26,7 @@
 
 - `prompt` 必须完整，不能有 `{...}` 占位符。
 - `must_preserve` / `must_avoid` / `acceptance` 不能为空。
-- v2v 镜头用 `source_video` 代替 `start_frame`。
+- v2v 镜头用 `source_video` 代替 `start_frame`。纯文生镜头在 shots 内标记 `mode: t2v`，保留完整提示词与验收要求，可无首帧。
 
 ## 2. asset-manifest.csv（生成前）
 
